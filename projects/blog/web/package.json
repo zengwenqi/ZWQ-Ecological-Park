@@ -1,0 +1,23 @@
+{
+  "name": "blog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/sync-posts.mjs",
+    "build": "astro build && pagefind --site dist",
+    "build:only": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.0.3",
+    "@astrojs/vue": "^7.0.3",
+    "astro": "^7.3.8",
+    "jsencrypt": "^3.3.2",
+    "vue": "^3.5.45"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
+  }
+}

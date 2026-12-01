@@ -1,0 +1,289 @@
+---
+import { AVATAR_IMAGE } from '@/data/media';
+import SiteSearch from '@/components/islands/SiteSearch.vue';
+import CheckinCard from '@/components/islands/CheckinCard.vue';
+import BarrageWall from '@/components/islands/BarrageWall.vue';
+import MomentStat from '@/components/islands/MomentStat.vue';
+
+interface Props {
+  postCount: number;
+  tags: string[];
+  recent: { id: string; title: string; date: Date; cover?: string }[];
+  since?: string;
+  updatedAt?: string;
+}
+
+const { postCount, tags, recent, since = '', updatedAt = '' } = Astro.props;
+---
+
+<aside class="sidebar" data-pagefind-ignore>
+  <section class="profile card">
+    <img class="avatar" src={AVATAR_IMAGE} alt="站点头像" width="120" height="120" loading="lazy" />
+    <p class="name">小站</p>
+    <p class="bio">写技术，也写生活</p>
+    <div class="stats">
+      <a href="/">
+        <strong>{postCount}</strong>
+        <span>文章</span>
+      </a>
+      <a href="/moments">
+        <strong><MomentStat client:idle /></strong>
+        <span>动态</span>
+      </a>
+      <a href="/tags">
+        <strong>{tags.length}</strong>
+        <span>标签</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="card widget search-widget">
+    <h3 class="widget-title">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      搜索
+    </h3>
+    <div class="search">
+      <SiteSearch client:idle placeholder="搜索文章…" />
+    </div>
+  </section>
+
+  <section class="card widget">
+    <h3 class="widget-title">今日打卡</h3>
+    <CheckinCard client:idle />
+  </section>
+
+  <section class="card widget">
+    <h3 class="widget-title">推荐</h3>
+    <div class="recent">
+      {recent.map((item) => (
+        <a class="recent-item" href={`/posts/${item.id}/`}>
+          {item.cover ? (
+            <img src={item.cover} alt="" width="60" height="60" loading="lazy" />
+          ) : (
+            <span class="thumb-fallback" aria-hidden="true"></span>
+          )}
+          <span class="recent-text">
+            <span class="recent-title">{item.title}</span>
+            <span class="recent-date">{item.date.toISOString().slice(0, 10)}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="card widget">
+    <h3 class="widget-title">标签云</h3>
+    <div class="tags">
+      {tags.map((tag, index) => (
+        <a class={`cloud t${index % 3}`} href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
+      ))}
+    </div>
+  </section>
+
+  <section class="card widget">
+    <h3 class="widget-title">最新弹幕</h3>
+    <BarrageWall client:idle />
+  </section>
+
+  <section class="card widget">
+    <h3 class="widget-title">站点信息</h3>
+    <ul class="info">
+      <li><span>建站</span><strong>{since || '—'}</strong></li>
+      <li><span>最后更新</span><strong>{updatedAt || '—'}</strong></li>
+      <li><span>文章 / 动态</span><strong>{postCount} / <MomentStat client:idle /></strong></li>
+      <li><span>构建</span><strong>Astro · 静态</strong></li>
+    </ul>
+  </section>
+</aside>
+
+<style>
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .profile {
+    padding: 24px 16px 18px;
+    text-align: center;
+    background: linear-gradient(180deg, #ffe3ef 0%, #f3ecff 55%, var(--surface) 55.1%);
+  }
+  .avatar {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: var(--shadow-1);
+  }
+  .name {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+  .bio {
+    margin: 2px 0 14px;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--fs-caption);
+  }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .stats a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 12px;
+  }
+  .stats strong {
+    color: var(--brand-text);
+    font-size: 16px;
+  }
+  .widget {
+    padding: 0 0 14px;
+    overflow: hidden;
+  }
+  .widget-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin: 0;
+    padding: 0 15px;
+    height: 42px;
+    line-height: 42px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    opacity: 0.8;
+  }
+  .dots i:nth-child(2) {
+    background: var(--brand-2);
+  }
+  .dots i:nth-child(3) {
+    background: var(--mint);
+  }
+  .search-widget {
+    overflow: visible;
+  }
+  .search {
+    position: relative;
+    margin: 14px 15px 0;
+  }
+  .recent {
+    display: flex;
+    flex-direction: column;
+  }
+  .recent-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 15px;
+    color: var(--ink);
+    border-bottom: 1px dashed var(--line);
+  }
+  .recent-item:last-child {
+    border-bottom: 0;
+  }
+  .recent-item img,
+  .thumb-fallback {
+    width: 60px;
+    height: 60px;
+    flex: 0 0 60px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--grad);
+  }
+  .recent-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .recent-title {
+    font-size: 14px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .recent-date {
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: 11px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 15px 2px;
+  }
+  .cloud {
+    display: inline-block;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--brand);
+    color: var(--brand-text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    padding: 2px 10px;
+    transition: background 120ms linear, color 120ms linear, border-color 120ms linear;
+  }
+  .cloud:hover {
+    background: var(--surface-2);
+  }
+  .cloud.t1 {
+    border-color: var(--brand-2);
+    color: var(--brand-2);
+  }
+  .cloud.t2 {
+    border-color: var(--mint);
+    color: #2f9e94;
+  }
+  .empty {
+    margin: 0;
+    padding: 14px 15px 2px;
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: 12px;
+  }
+  .info {
+    list-style: none;
+    margin: 0;
+    padding: 8px 15px 0;
+    font-family: var(--font-ui);
+    font-size: 12px;
+  }
+  .info li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    color: var(--ink-3);
+    border-bottom: 1px dashed var(--line);
+  }
+  .info li:last-child {
+    border-bottom: 0;
+  }
+  .info strong {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+</style>

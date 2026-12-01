@@ -1,0 +1,10 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdminPanel from '@/components/islands/AdminPanel.vue';
+---
+
+<BaseLayout title="站长管理台 · 小站" description="站长管理台。" noindex bare solidHeader>
+  <div data-pagefind-ignore>
+    <AdminPanel client:load />
+  </div>
+</BaseLayout>

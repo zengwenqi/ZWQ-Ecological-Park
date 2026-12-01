@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import Sidebar from '@/components/Sidebar.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => data.status === 'published');
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const all = (await getCollection('posts', ({ data }) => data.status === 'published')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const posts = all.filter((post) => post.data.tags.includes(tag));
+const tags = [...new Set(all.flatMap((post) => post.data.tags))];
+
+const day = (value: Date) => value.toISOString().slice(0, 10);
+const since = all.length ? day(all[all.length - 1].data.date) : '';
+const updatedAt = all.length ? day(all[0].data.date) : '';
+---
+
+<BaseLayout title={`#${tag} · 小站`} description={`标签 #${tag} 下的全部文章。`}>
+  <div class="container layout page" data-pagefind-ignore>
+    <main class="main-col">
+      <div class="page-head">
+        <a class="back" href="/tags/">← 全部标签</a>
+        <h1>#{tag}</h1>
+        <span class="count">{posts.length} 篇</span>
+        <p class="lead">
+          {posts.length > 0
+            ? `最早 ${day(posts[posts.length - 1].data.date)}，最新 ${day(posts[0].data.date)}。`
+            : '这个标签下还没有文章。'}
+        </p>
+      </div>
+
+      <div class="cards">
+        {posts.map((post) => (
+          <PostCard
+            id={post.id}
+            title={post.data.title}
+            description={post.data.description}
+            date={post.data.date}
+            no={post.data.no}
+            tags={post.data.tags}
+            type={post.data.type}
+            cover={post.data.cover}
+          />
+        ))}
+      </div>
+    </main>
+
+    <Sidebar
+      postCount={all.length}
+      tags={tags}
+      since={since}
+      updatedAt={updatedAt}
+      recent={all.slice(0, 2).map((post) => ({
+        id: post.id,
+        title: post.data.title,
+        date: post.data.date,
+        cover: post.data.cover
+      }))}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--sp-5) var(--sp-8);
+  }
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-5);
+  }
+  .back {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: 12px;
+  }
+  .back:hover {
+    color: var(--brand-text);
+  }
+  .page-head h1 {
+    font-size: var(--fs-h1);
+    margin: 0;
+  }
+  .count {
+    padding: 1px 9px;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--brand-text);
+    font-family: var(--font-ui);
+    font-size: var(--fs-caption);
+  }
+  .lead {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 640px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

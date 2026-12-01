@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agenthub.local/contracts/portal/manifest.schema.json",
+  "title": "Portal Project Manifest",
+  "description": "生态门户项目清单。每个项目一份 JSON，门户读取后渲染卡片，不做代码改动。",
+  "type": "object",
+  "required": ["id", "name", "tagline", "status", "url", "year", "accent"],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "稳定标识，全局唯一；改名不改变 id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "tagline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "一句话说清“它是什么 + 对谁有用”"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["work", "infra"],
+      "default": "work",
+      "description": "infra 默认不在作品矩阵展示"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "wip", "archived", "planned"]
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "项目入口"
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "docs": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100
+    },
+    "stack": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 20 },
+      "uniqueItems": true
+    },
+    "accent": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "卡片色相，前端据此派生弱底色与描边"
+    },
+    "cover": {
+      "type": "string",
+      "description": "站内路径（/covers/x.webp）或 https 地址；缺省用色块"
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    },
+    "order": {
+      "type": "integer",
+      "default": 100,
+      "description": "同 featured 内的排序，越小越靠前"
+    },
+    "sso": {
+      "type": "boolean",
+      "default": false,
+      "description": "入口是否标记为“需登录”"
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false,
+      "description": "完全不展示（含项目页）"
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 20 },
+          "url": { "type": "string", "pattern": "^https?://" }
+        }
+      }
+    }
+  }
+}

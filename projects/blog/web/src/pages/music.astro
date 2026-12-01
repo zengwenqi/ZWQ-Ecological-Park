@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MusicHub from '@/components/islands/MusicHub.vue';
+
+const title = '音乐馆';
+const description = '公开歌单、我喜欢的音乐与自建歌单，全站连续播放。';
+---
+
+<BaseLayout title={title} description={description} solidHeader>
+  <div class="sheet music-sheet">
+    <MusicHub client:load />
+  </div>
+</BaseLayout>
+
+<style>
+  .music-sheet {
+    padding-top: calc(var(--header-h) + 20px);
+  }
+</style>

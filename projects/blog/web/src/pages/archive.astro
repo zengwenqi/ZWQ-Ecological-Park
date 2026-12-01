@@ -1,0 +1,196 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Sidebar from '@/components/Sidebar.astro';
+
+const posts = (await getCollection('posts', ({ data }) => data.status === 'published')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+
+const groups = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getFullYear();
+  groups.set(year, [...(groups.get(year) ?? []), post]);
+}
+const years = [...groups.keys()].sort((a, b) => b - a);
+
+const day = (value: Date) => value.toISOString().slice(0, 10);
+const since = posts.length ? day(posts[posts.length - 1].data.date) : '';
+const updatedAt = posts.length ? day(posts[0].data.date) : '';
+const mmdd = (value: Date) => day(value).slice(5);
+---
+
+<BaseLayout title="归档 · 小站" description="按时间排列的全部文章。">
+  <div class="container layout page" data-pagefind-ignore>
+    <main class="main-col">
+      <div class="page-head">
+        <h1>归档</h1>
+        <span class="count">{posts.length} 篇</span>
+        <p class="lead">
+          从 {since || '—'} 到现在，一共写了 {posts.length} 篇文章，最近一次更新在 {updatedAt || '—'}。
+        </p>
+      </div>
+
+      {years.length === 0 && <p class="empty">还没有文章。</p>}
+
+      {years.map((year) => (
+        <section class="year">
+          <h2>
+            <span class="year-no">{year}</span>
+            <span class="year-count">{groups.get(year)!.length} 篇</span>
+          </h2>
+          <ul class="rows">
+            {groups.get(year)!.map((post) => (
+              <li>
+                <a class="row" href={`/posts/${post.id}/`}>
+                  <time datetime={day(post.data.date)}>{mmdd(post.data.date)}</time>
+                  <span class="title">{post.data.title}</span>
+                  <span class="tags">
+                    {post.data.tags.slice(0, 2).map((tag) => (
+                      <span class="tag">#{tag}</span>
+                    ))}
+                  </span>
+                  {post.data.no && (
+                    <span class="no">No.{String(post.data.no).padStart(3, '0')}</span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+
+    <Sidebar
+      postCount={posts.length}
+      tags={tags}
+      since={since}
+      updatedAt={updatedAt}
+      recent={posts.slice(0, 2).map((post) => ({
+        id: post.id,
+        title: post.data.title,
+        date: post.data.date,
+        cover: post.data.cover
+      }))}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--sp-5) var(--sp-8);
+  }
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-5);
+  }
+  .page-head h1 {
+    font-size: var(--fs-h1);
+    margin: 0;
+  }
+  .count {
+    padding: 1px 9px;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--brand-text);
+    font-family: var(--font-ui);
+    font-size: var(--fs-caption);
+  }
+  .lead {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  .year {
+    margin-bottom: var(--sp-6);
+  }
+  .year h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line-dash);
+    font-family: var(--font-ui);
+    font-weight: 500;
+  }
+  .year-no {
+    font-family: var(--font-title);
+    font-size: 26px;
+    color: var(--brand-text);
+  }
+  .year-count {
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    transition: background 120ms linear;
+  }
+  .row:hover {
+    background: var(--surface-2);
+  }
+  .row time {
+    flex: 0 0 52px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .row:hover .title {
+    color: var(--brand-text);
+  }
+  .tags {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .tag {
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 11px;
+  }
+  .no {
+    flex: 0 0 52px;
+    text-align: right;
+    color: var(--brand);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .empty {
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 640px) {
+    .tags,
+    .no {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Divider from '@/components/Divider.astro';
+---
+
+<BaseLayout title="关于 · 小站">
+  <section class="container page">
+    <h1>关于</h1>
+    <p class="lead">这里是一个人的小站，记录技术、思考和一些没什么用的快乐。</p>
+    <Divider />
+    <div class="prose">
+      <p>想做的事情很简单：把学到的东西写清楚，把喜欢的瞬间留下来。</p>
+      <p>如果你也想留言、打卡、发弹幕，等我慢慢把这些做出来。</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--sp-7) var(--sp-8);
+  }
+  .lead {
+    color: var(--ink-2);
+  }
+</style>

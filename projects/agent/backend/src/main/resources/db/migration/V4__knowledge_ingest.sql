@@ -1,0 +1,50 @@
+-- 知识库入库任务与切片元数据，DDL 见 05 §4.3
+-- 使用 IF NOT EXISTS 以便迁移失败后重试时兼容已创建的表
+CREATE TABLE IF NOT EXISTS `ingest_task` (
+  `id`            CHAR(26)     NOT NULL COMMENT '任务标识',
+  `doc_id`        CHAR(26)     NOT NULL COMMENT '文档标识',
+  `kb_id`         CHAR(26)     NOT NULL COMMENT '知识库标识',
+  `index_version` INT          NOT NULL COMMENT '索引版本',
+  `status`        VARCHAR(16)  NOT NULL DEFAULT 'pending' COMMENT 'pending/parsing/chunking/embedding/indexing/ready/failed/cancelled',
+  `stage`         VARCHAR(16)  NOT NULL DEFAULT '' COMMENT '当前阶段',
+  `progress`      TINYINT      NOT NULL DEFAULT 0 COMMENT '0-100',
+  `attempts`      TINYINT      NOT NULL DEFAULT 0 COMMENT '已尝试次数',
+  `error_code`    VARCHAR(16)  DEFAULT NULL COMMENT '失败错误码',
+  `error_message` VARCHAR(500) DEFAULT NULL COMMENT '失败原因',
+  `locked_by`     VARCHAR(64)  DEFAULT NULL COMMENT '执行者标识',
+  `heartbeat_at`  DATETIME(3)  DEFAULT NULL COMMENT '心跳时间',
+  `started_at`    DATETIME(3)  DEFAULT NULL COMMENT '开始时间',
+  `finished_at`   DATETIME(3)  DEFAULT NULL COMMENT '结束时间',
+  `created_at`    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at`    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_task_doc_version` (`doc_id`, `index_version`),
+  KEY `idx_task_status` (`status`, `created_at`),
+  KEY `idx_task_kb` (`kb_id`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='入库任务';
+
+CREATE TABLE IF NOT EXISTS `chunk_meta` (
+  `chunk_id`      CHAR(26)     NOT NULL COMMENT '切片标识（父子共用命名空间）',
+  `parent_id`     CHAR(26)     NOT NULL COMMENT '父块标识；父块自身等于 chunk_id',
+  `doc_id`        CHAR(26)     NOT NULL COMMENT '文档标识',
+  `kb_id`         CHAR(26)     NOT NULL COMMENT '知识库标识',
+  `level`         TINYINT      NOT NULL COMMENT '0 父块 1 子块',
+  `seq`           INT          NOT NULL COMMENT '同级序号，从 0 开始',
+  `parent_seq`    INT          NOT NULL DEFAULT 0 COMMENT '父块序号',
+  `content`       MEDIUMTEXT   NOT NULL COMMENT '切片文本',
+  `token_count`   INT          NOT NULL COMMENT 'token 数',
+  `page_start`    INT          DEFAULT NULL COMMENT '起始页码',
+  `page_end`      INT          DEFAULT NULL COMMENT '结束页码',
+  `heading_path`  VARCHAR(512) NOT NULL DEFAULT '' COMMENT '标题路径，用 / 分隔',
+  `char_start`    INT          NOT NULL DEFAULT 0 COMMENT '原文起始偏移',
+  `char_end`      INT          NOT NULL DEFAULT 0 COMMENT '原文结束偏移',
+  `enabled`       TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '是否参与检索',
+  `index_version` INT          NOT NULL COMMENT '索引版本',
+  `created_at`    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at`    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`chunk_id`),
+  KEY `idx_chunk_doc_level_seq` (`doc_id`, `level`, `seq`),
+  KEY `idx_chunk_parent` (`parent_id`),
+  KEY `idx_chunk_kb_version` (`kb_id`, `index_version`),
+  KEY `idx_chunk_enabled` (`enabled`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='切片元数据与内容';

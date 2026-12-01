@@ -1,0 +1,69 @@
+server:
+  port: 8100
+
+spring:
+  application:
+    name: agenthub-portal-service
+  data:
+    redis:
+      host: ${PORTAL_REDIS_HOST:localhost}
+      port: ${PORTAL_REDIS_PORT:6379}
+      password: ${PORTAL_REDIS_PASSWORD:}
+  servlet:
+    multipart:
+      # 后台媒体库支持图片与短视频上传
+      max-file-size: ${PORTAL_UPLOAD_MAX:110MB}
+      max-request-size: ${PORTAL_UPLOAD_MAX_REQUEST:120MB}
+
+portal:
+  cors:
+    allowed-origins:
+      - http://localhost:*
+      - http://127.0.0.1:*
+  # 站点内容与项目清单都落在数据目录里，后台直接改这些文件
+  data-dir: ${PORTAL_DATA_DIR:./data/portal}
+  # 生态外链：运行时下发给前端，生产必须设置为公网地址，留空则前端隐藏对应外链
+  links:
+    agent-url: ${PORTAL_AGENT_URL:}
+    blog-url: ${PORTAL_BLOG_URL:}
+    sso-url: ${PORTAL_SSO_URL:}
+  manifests:
+    # 空值 = 使用 dataDir/projects，首次启动从 classpath 种子复制
+    dir: ${PORTAL_MANIFESTS_DIR:}
+    refresh-seconds: 60
+  content:
+    # 空值 = 使用 dataDir/site.yml，首次启动从 classpath 复制
+    file: ${PORTAL_CONTENT_FILE:}
+  admin:
+    username: ${PORTAL_ADMIN_USERNAME:admin}
+    password: ${PORTAL_ADMIN_PASSWORD:Admin@12345}
+    session-hours: ${PORTAL_ADMIN_SESSION_HOURS:8}
+  media:
+    endpoint: ${PORTAL_MINIO_ENDPOINT:http://localhost:9005}
+    access-key: ${PORTAL_MINIO_ACCESS_KEY:zengwenqi}
+    secret-key: ${PORTAL_MINIO_SECRET_KEY:zengwenqi}
+    bucket: ${PORTAL_MINIO_BUCKET:portal-media}
+    # 单张图片上限 10MB，单个视频上限 100MB
+    max-bytes: ${PORTAL_MEDIA_MAX_BYTES:10485760}
+    video-max-bytes: ${PORTAL_MEDIA_VIDEO_MAX_BYTES:104857600}
+  blog:
+    base-url: ${PORTAL_BLOG_BASE_URL:http://localhost:8090}
+    frontend-base: ${PORTAL_BLOG_FRONTEND_BASE:http://localhost:4324}
+    cache-minutes: 5
+    connect-timeout-ms: 2000
+    read-timeout-ms: 3000
+  oidc:
+    enabled: ${PORTAL_OIDC_ENABLED:true}
+    issuer: ${PORTAL_OIDC_ISSUER:http://localhost:8070}
+    client-id: ${PORTAL_OIDC_CLIENT_ID:agenthub-portal}
+    client-secret: ${PORTAL_OIDC_CLIENT_SECRET:sso-portal-dev-secret}
+    redirect-uri: ${PORTAL_OIDC_REDIRECT_URI:http://localhost:8100/portal/v1/auth/oidc/callback}
+    frontend-base: ${PORTAL_FRONTEND_BASE:http://localhost:4334}
+    post-logout-redirect-uri: ${PORTAL_OIDC_POST_LOGOUT:http://localhost:4334/}
+    scopes: openid profile email
+    state-ttl: 10m
+    session-ttl: 7d
+
+logging:
+  level:
+    com.agenthub.portal: INFO

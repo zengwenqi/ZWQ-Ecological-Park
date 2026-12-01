@@ -1,0 +1,2659 @@
+{
+  "generatedAt": "2026-11-02T16:23:19",
+  "corpora": [
+    "..\\docs\\03-系统架构设计.md"
+  ],
+  "corpusChars": 27751,
+  "repetitions": 2,
+  "durationSeconds": 65.9,
+  "configs": {
+    "E2-纯稠密+重排": {
+      "mode": "dense",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.8333,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.756,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2714,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.8962,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 329.1178,
+          "std": 13.2965
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f104",
+            "arch-f42",
+            "arch-f59",
+            "arch-f80"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 332.9
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f40",
+            "arch-f58",
+            "arch-f42",
+            "arch-f33"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 308.8
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f43",
+            "arch-f44",
+            "arch-f45",
+            "arch-f48"
+          ],
+          "relevant": [
+            "arch-f43",
+            "arch-f44"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 286.8
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-f44",
+            "arch-f45",
+            "arch-f65",
+            "arch-f64",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f44",
+            "arch-f45"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 299.5
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-f46",
+            "arch-f25",
+            "arch-f90",
+            "arch-f47",
+            "arch-f45"
+          ],
+          "relevant": [
+            "arch-f46",
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 308.9
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-f47",
+            "arch-f45",
+            "arch-f44",
+            "arch-f72",
+            "arch-f26"
+          ],
+          "relevant": [
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 290.6
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f48",
+            "arch-f107",
+            "arch-f9",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f48",
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 303.0
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-f54",
+            "arch-f17",
+            "arch-f16",
+            "arch-f49",
+            "arch-f62"
+          ],
+          "relevant": [
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 430.2
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-f100",
+            "arch-f26",
+            "arch-f51",
+            "arch-f44",
+            "arch-f80"
+          ],
+          "relevant": [
+            "arch-f51"
+          ],
+          "recall": 1.0,
+          "mrr": 0.3333,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 304.3
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-f51",
+            "arch-f44",
+            "arch-f26",
+            "arch-f107",
+            "arch-f49"
+          ],
+          "relevant": [
+            "arch-f51",
+            "arch-f52"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 300.2
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-f50",
+            "arch-f49",
+            "arch-f66",
+            "arch-f47",
+            "arch-f78"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 319.3
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-f52",
+            "arch-f50",
+            "arch-f51",
+            "arch-f78",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 346.3
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-f35",
+            "arch-f81",
+            "arch-f98",
+            "arch-f2",
+            "arch-f70"
+          ],
+          "relevant": [
+            "arch-f37",
+            "arch-f38",
+            "arch-f39"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 302.6
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-f101",
+            "arch-f103",
+            "arch-f3",
+            "arch-f108",
+            "arch-f2"
+          ],
+          "relevant": [
+            "arch-f101",
+            "arch-f102",
+            "arch-f103"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 288.1
+        }
+      ]
+    },
+    "E2-纯稀疏+重排": {
+      "mode": "sparse",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.7619,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.7321,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2571,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.8247,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.7857,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 344.9036,
+          "std": 13.3893
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f104",
+            "arch-f42",
+            "arch-f32",
+            "arch-f81"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 322.1
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f40",
+            "arch-f87",
+            "arch-f90",
+            "arch-f42"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 301.4
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f43",
+            "arch-f44",
+            "arch-f45",
+            "arch-f48"
+          ],
+          "relevant": [
+            "arch-f43",
+            "arch-f44"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 306.3
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-f44",
+            "arch-f45",
+            "arch-f65",
+            "arch-f64",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f44",
+            "arch-f45"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 457.4
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-f46",
+            "arch-f25",
+            "arch-f90",
+            "arch-f26",
+            "arch-f47"
+          ],
+          "relevant": [
+            "arch-f46",
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 315.9
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-f47",
+            "arch-f45",
+            "arch-f44",
+            "arch-f72",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 310.1
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f48",
+            "arch-f9",
+            "arch-f27",
+            "arch-f25"
+          ],
+          "relevant": [
+            "arch-f48",
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 297.8
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-f54",
+            "arch-f56",
+            "arch-f17",
+            "arch-f16",
+            "arch-f105"
+          ],
+          "relevant": [
+            "arch-f49"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 375.0
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-f100",
+            "arch-f26",
+            "arch-f25",
+            "arch-f51",
+            "arch-f44"
+          ],
+          "relevant": [
+            "arch-f51"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 307.0
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-f51",
+            "arch-f44",
+            "arch-f43",
+            "arch-f26",
+            "arch-f100"
+          ],
+          "relevant": [
+            "arch-f51",
+            "arch-f52"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 322.1
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-f50",
+            "arch-f49",
+            "arch-f66",
+            "arch-f47",
+            "arch-f78"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 288.8
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-f52",
+            "arch-f50",
+            "arch-f51",
+            "arch-f78",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 330.2
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-f35",
+            "arch-f81",
+            "arch-f98",
+            "arch-f2",
+            "arch-f36"
+          ],
+          "relevant": [
+            "arch-f37",
+            "arch-f38",
+            "arch-f39"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 287.2
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-f101",
+            "arch-f103",
+            "arch-f3",
+            "arch-f24",
+            "arch-f108"
+          ],
+          "relevant": [
+            "arch-f101",
+            "arch-f102",
+            "arch-f103"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 419.9
+        }
+      ]
+    },
+    "E2-混合+重排": {
+      "mode": "hybrid",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.8333,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.75,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2714,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.8962,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 432.0965,
+          "std": 105.5821
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f104",
+            "arch-f42",
+            "arch-f32",
+            "arch-f59"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 291.2
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f40",
+            "arch-f87",
+            "arch-f58",
+            "arch-f42"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 291.4
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f43",
+            "arch-f44",
+            "arch-f45",
+            "arch-f48"
+          ],
+          "relevant": [
+            "arch-f43",
+            "arch-f44"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 304.5
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-f44",
+            "arch-f45",
+            "arch-f65",
+            "arch-f64",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f44",
+            "arch-f45"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 294.6
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-f46",
+            "arch-f25",
+            "arch-f90",
+            "arch-f26",
+            "arch-f47"
+          ],
+          "relevant": [
+            "arch-f46",
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 301.3
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-f47",
+            "arch-f45",
+            "arch-f44",
+            "arch-f72",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 382.6
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f48",
+            "arch-f107",
+            "arch-f9",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f48",
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 315.8
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-f54",
+            "arch-f17",
+            "arch-f16",
+            "arch-f49",
+            "arch-f62"
+          ],
+          "relevant": [
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 296.1
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-f100",
+            "arch-f26",
+            "arch-f25",
+            "arch-f51",
+            "arch-f44"
+          ],
+          "relevant": [
+            "arch-f51"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 499.3
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-f51",
+            "arch-f44",
+            "arch-f43",
+            "arch-f26",
+            "arch-f107"
+          ],
+          "relevant": [
+            "arch-f51",
+            "arch-f52"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 353.7
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-f50",
+            "arch-f49",
+            "arch-f66",
+            "arch-f47",
+            "arch-f78"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.0
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-f52",
+            "arch-f50",
+            "arch-f51",
+            "arch-f78",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 346.1
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-f35",
+            "arch-f81",
+            "arch-f98",
+            "arch-f2",
+            "arch-f70"
+          ],
+          "relevant": [
+            "arch-f37",
+            "arch-f38",
+            "arch-f39"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 310.4
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-f101",
+            "arch-f103",
+            "arch-f3",
+            "arch-f24",
+            "arch-f108"
+          ],
+          "relevant": [
+            "arch-f101",
+            "arch-f102",
+            "arch-f103"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 289.2
+        }
+      ]
+    },
+    "E3-混合无重排": {
+      "mode": "hybrid",
+      "rerank": false,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.6786,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.631,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2429,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.7195,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.6429,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f104",
+            "arch-f42",
+            "arch-f103",
+            "arch-f5"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-f40",
+            "arch-f41",
+            "arch-f25",
+            "arch-f42",
+            "arch-f83"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f102",
+            "arch-f45",
+            "arch-f43",
+            "arch-f106"
+          ],
+          "relevant": [
+            "arch-f43",
+            "arch-f44"
+          ],
+          "recall": 0.5,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 0.1852,
+          "fullContainment": 0.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-f44",
+            "arch-f45",
+            "arch-f65",
+            "arch-f64",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f44",
+            "arch-f45"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-f46",
+            "arch-f25",
+            "arch-f47",
+            "arch-f90",
+            "arch-f45"
+          ],
+          "relevant": [
+            "arch-f46",
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-f45",
+            "arch-f44",
+            "arch-f47",
+            "arch-f72",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 0.3333,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f48",
+            "arch-f9",
+            "arch-f76",
+            "arch-f46"
+          ],
+          "relevant": [
+            "arch-f48",
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-f54",
+            "arch-f17",
+            "arch-f83",
+            "arch-f84",
+            "arch-f16"
+          ],
+          "relevant": [
+            "arch-f49"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-f26",
+            "arch-f51",
+            "arch-f44",
+            "arch-f80",
+            "arch-f100"
+          ],
+          "relevant": [
+            "arch-f51"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-f51",
+            "arch-f44",
+            "arch-f49",
+            "arch-f26",
+            "arch-f16"
+          ],
+          "relevant": [
+            "arch-f51",
+            "arch-f52"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f50",
+            "arch-f66",
+            "arch-f109",
+            "arch-f78"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-f52",
+            "arch-f51",
+            "arch-f78",
+            "arch-f80",
+            "arch-f79"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-f35",
+            "arch-f98",
+            "arch-f81",
+            "arch-f37",
+            "arch-f36"
+          ],
+          "relevant": [
+            "arch-f37",
+            "arch-f38",
+            "arch-f39"
+          ],
+          "recall": 0.3333,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 0.3414,
+          "fullContainment": 0.0,
+          "rerankMs": 0.0
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-f101",
+            "arch-f3",
+            "arch-f108",
+            "arch-f103",
+            "arch-f62"
+          ],
+          "relevant": [
+            "arch-f101",
+            "arch-f102",
+            "arch-f103"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 0.0
+        }
+      ]
+    },
+    "E3-混合+重排": {
+      "mode": "hybrid",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.8333,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.75,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2714,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.8962,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 432.0965,
+          "std": 105.5821
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f104",
+            "arch-f42",
+            "arch-f32",
+            "arch-f59"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 291.2
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f40",
+            "arch-f87",
+            "arch-f58",
+            "arch-f42"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 291.4
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f43",
+            "arch-f44",
+            "arch-f45",
+            "arch-f48"
+          ],
+          "relevant": [
+            "arch-f43",
+            "arch-f44"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 304.5
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-f44",
+            "arch-f45",
+            "arch-f65",
+            "arch-f64",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f44",
+            "arch-f45"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 294.6
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-f46",
+            "arch-f25",
+            "arch-f90",
+            "arch-f26",
+            "arch-f47"
+          ],
+          "relevant": [
+            "arch-f46",
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 301.3
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-f47",
+            "arch-f45",
+            "arch-f44",
+            "arch-f72",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 382.6
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f48",
+            "arch-f107",
+            "arch-f9",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f48",
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 315.8
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-f54",
+            "arch-f17",
+            "arch-f16",
+            "arch-f49",
+            "arch-f62"
+          ],
+          "relevant": [
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 296.1
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-f100",
+            "arch-f26",
+            "arch-f25",
+            "arch-f51",
+            "arch-f44"
+          ],
+          "relevant": [
+            "arch-f51"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 499.3
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-f51",
+            "arch-f44",
+            "arch-f43",
+            "arch-f26",
+            "arch-f107"
+          ],
+          "relevant": [
+            "arch-f51",
+            "arch-f52"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 353.7
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-f50",
+            "arch-f49",
+            "arch-f66",
+            "arch-f47",
+            "arch-f78"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.0
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-f52",
+            "arch-f50",
+            "arch-f51",
+            "arch-f78",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 346.1
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-f35",
+            "arch-f81",
+            "arch-f98",
+            "arch-f2",
+            "arch-f70"
+          ],
+          "relevant": [
+            "arch-f37",
+            "arch-f38",
+            "arch-f39"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 310.4
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-f101",
+            "arch-f103",
+            "arch-f3",
+            "arch-f24",
+            "arch-f108"
+          ],
+          "relevant": [
+            "arch-f101",
+            "arch-f102",
+            "arch-f103"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 289.2
+        }
+      ]
+    },
+    "E5-固定分块": {
+      "mode": "hybrid",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.8333,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.75,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2714,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.8962,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 432.0965,
+          "std": 105.5821
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f104",
+            "arch-f42",
+            "arch-f32",
+            "arch-f59"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 291.2
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-f41",
+            "arch-f40",
+            "arch-f87",
+            "arch-f58",
+            "arch-f42"
+          ],
+          "relevant": [
+            "arch-f40",
+            "arch-f41"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 291.4
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f43",
+            "arch-f44",
+            "arch-f45",
+            "arch-f48"
+          ],
+          "relevant": [
+            "arch-f43",
+            "arch-f44"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 304.5
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-f44",
+            "arch-f45",
+            "arch-f65",
+            "arch-f64",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f44",
+            "arch-f45"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 294.6
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-f46",
+            "arch-f25",
+            "arch-f90",
+            "arch-f26",
+            "arch-f47"
+          ],
+          "relevant": [
+            "arch-f46",
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 301.3
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-f47",
+            "arch-f45",
+            "arch-f44",
+            "arch-f72",
+            "arch-f63"
+          ],
+          "relevant": [
+            "arch-f47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 382.6
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-f49",
+            "arch-f48",
+            "arch-f107",
+            "arch-f9",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f48",
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 315.8
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-f54",
+            "arch-f17",
+            "arch-f16",
+            "arch-f49",
+            "arch-f62"
+          ],
+          "relevant": [
+            "arch-f49"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 296.1
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-f100",
+            "arch-f26",
+            "arch-f25",
+            "arch-f51",
+            "arch-f44"
+          ],
+          "relevant": [
+            "arch-f51"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 499.3
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-f51",
+            "arch-f44",
+            "arch-f43",
+            "arch-f26",
+            "arch-f107"
+          ],
+          "relevant": [
+            "arch-f51",
+            "arch-f52"
+          ],
+          "recall": 0.5,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 353.7
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-f50",
+            "arch-f49",
+            "arch-f66",
+            "arch-f47",
+            "arch-f78"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.0
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-f52",
+            "arch-f50",
+            "arch-f51",
+            "arch-f78",
+            "arch-f73"
+          ],
+          "relevant": [
+            "arch-f50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 346.1
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-f35",
+            "arch-f81",
+            "arch-f98",
+            "arch-f2",
+            "arch-f70"
+          ],
+          "relevant": [
+            "arch-f37",
+            "arch-f38",
+            "arch-f39"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 310.4
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-f101",
+            "arch-f103",
+            "arch-f3",
+            "arch-f24",
+            "arch-f108"
+          ],
+          "relevant": [
+            "arch-f101",
+            "arch-f102",
+            "arch-f103"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 289.2
+        }
+      ]
+    },
+    "E5-父子分块": {
+      "mode": "hybrid",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.9048,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.756,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2286,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.8962,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.8571,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 345.4,
+          "std": 27.0786
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-c43",
+            "arch-c44",
+            "arch-c57",
+            "arch-c62",
+            "arch-c110"
+          ],
+          "relevant": [
+            "arch-c43"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 378.2
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-c43",
+            "arch-c92",
+            "arch-c95",
+            "arch-c88",
+            "arch-c44"
+          ],
+          "relevant": [
+            "arch-c43"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 303.8
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-c52",
+            "arch-c46",
+            "arch-c48",
+            "arch-c47",
+            "arch-c51"
+          ],
+          "relevant": [
+            "arch-c46",
+            "arch-c47"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.4
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-c47",
+            "arch-c68",
+            "arch-c48",
+            "arch-c50",
+            "arch-c67"
+          ],
+          "relevant": [
+            "arch-c47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 288.0
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-c27",
+            "arch-c95",
+            "arch-c50",
+            "arch-c115",
+            "arch-c48"
+          ],
+          "relevant": [
+            "arch-c50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.3333,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 361.0
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-c50",
+            "arch-c48",
+            "arch-c47",
+            "arch-c46",
+            "arch-c76"
+          ],
+          "relevant": [
+            "arch-c50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 328.7
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-c52",
+            "arch-c51",
+            "arch-c113",
+            "arch-c10",
+            "arch-c29"
+          ],
+          "relevant": [
+            "arch-c51",
+            "arch-c52"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.5
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-c57",
+            "arch-c60",
+            "arch-c47",
+            "arch-c52",
+            "arch-c17"
+          ],
+          "relevant": [
+            "arch-c52"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 299.5
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-c106",
+            "arch-c54",
+            "arch-c27",
+            "arch-c47",
+            "arch-c113"
+          ],
+          "relevant": [
+            "arch-c54"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 286.8
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-c55",
+            "arch-c46",
+            "arch-c54",
+            "arch-c47",
+            "arch-c113"
+          ],
+          "relevant": [
+            "arch-c55"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 294.6
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-c53",
+            "arch-c52",
+            "arch-c50",
+            "arch-c70",
+            "arch-c115"
+          ],
+          "relevant": [
+            "arch-c53"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 343.3
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-c53",
+            "arch-c55",
+            "arch-c83",
+            "arch-c77",
+            "arch-c85"
+          ],
+          "relevant": [
+            "arch-c53"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 388.5
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-c37",
+            "arch-c2",
+            "arch-c38",
+            "arch-c115",
+            "arch-c21"
+          ],
+          "relevant": [
+            "arch-c39",
+            "arch-c40",
+            "arch-c41",
+            "arch-c42"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0,
+          "fullContainment": 0.0,
+          "rerankMs": 301.2
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-c107",
+            "arch-c3",
+            "arch-c109",
+            "arch-c2",
+            "arch-c66"
+          ],
+          "relevant": [
+            "arch-c107",
+            "arch-c108",
+            "arch-c109"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 0.5465,
+          "fullContainment": 0.0,
+          "rerankMs": 292.0
+        }
+      ]
+    },
+    "E5-父子分块+父块回溯": {
+      "mode": "hybrid",
+      "rerank": true,
+      "topK": 5,
+      "summary": {
+        "queries": {
+          "mean": 14.0,
+          "std": 0.0
+        },
+        "recall@5": {
+          "mean": 0.9048,
+          "std": 0.0
+        },
+        "mrr": {
+          "mean": 0.756,
+          "std": 0.0
+        },
+        "precision@5": {
+          "mean": 0.2286,
+          "std": 0.0
+        },
+        "spanHit@5": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "contextCompleteness": {
+          "mean": 0.933,
+          "std": 0.0
+        },
+        "fullContainment": {
+          "mean": 0.9286,
+          "std": 0.0
+        },
+        "avgRerankMs": {
+          "mean": 345.4,
+          "std": 27.0786
+        }
+      },
+      "queries": [
+        {
+          "query": "流式连接靠什么机制保持不中断？",
+          "retrieved": [
+            "arch-c43",
+            "arch-c44",
+            "arch-c57",
+            "arch-c62",
+            "arch-c110"
+          ],
+          "relevant": [
+            "arch-c43"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 378.2
+        },
+        {
+          "query": "服务端与客户端在超时设置上分别是多少？",
+          "retrieved": [
+            "arch-c43",
+            "arch-c92",
+            "arch-c95",
+            "arch-c88",
+            "arch-c44"
+          ],
+          "relevant": [
+            "arch-c43"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 303.8
+        },
+        {
+          "query": "上下文预算里检索结果能占多少 token？",
+          "retrieved": [
+            "arch-c52",
+            "arch-c46",
+            "arch-c48",
+            "arch-c47",
+            "arch-c51"
+          ],
+          "relevant": [
+            "arch-c46",
+            "arch-c47"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.4
+        },
+        {
+          "query": "历史对话过长时摘要何时触发？",
+          "retrieved": [
+            "arch-c47",
+            "arch-c68",
+            "arch-c48",
+            "arch-c50",
+            "arch-c67"
+          ],
+          "relevant": [
+            "arch-c47"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 288.0
+        },
+        {
+          "query": "MCP 工具调用的超时与单轮次数限制？",
+          "retrieved": [
+            "arch-c27",
+            "arch-c95",
+            "arch-c50",
+            "arch-c115",
+            "arch-c48"
+          ],
+          "relevant": [
+            "arch-c50"
+          ],
+          "recall": 1.0,
+          "mrr": 0.3333,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 361.0
+        },
+        {
+          "query": "工具结果超过多少会被裁剪？",
+          "retrieved": [
+            "arch-c50",
+            "arch-c48",
+            "arch-c47",
+            "arch-c46",
+            "arch-c76"
+          ],
+          "relevant": [
+            "arch-c50"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 328.7
+        },
+        {
+          "query": "父块与子块分别承担什么职责？",
+          "retrieved": [
+            "arch-c52",
+            "arch-c51",
+            "arch-c113",
+            "arch-c10",
+            "arch-c29"
+          ],
+          "relevant": [
+            "arch-c51",
+            "arch-c52"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 295.5
+        },
+        {
+          "query": "双路召回的候选 TopK 是多少？",
+          "retrieved": [
+            "arch-c57",
+            "arch-c60",
+            "arch-c47",
+            "arch-c52",
+            "arch-c17"
+          ],
+          "relevant": [
+            "arch-c52"
+          ],
+          "recall": 1.0,
+          "mrr": 0.25,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 299.5
+        },
+        {
+          "query": "长期记忆的默认开关状态？",
+          "retrieved": [
+            "arch-c106",
+            "arch-c54",
+            "arch-c27",
+            "arch-c47",
+            "arch-c113"
+          ],
+          "relevant": [
+            "arch-c54"
+          ],
+          "recall": 1.0,
+          "mrr": 0.5,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 286.8
+        },
+        {
+          "query": "长期记忆去重使用什么相似度阈值？",
+          "retrieved": [
+            "arch-c55",
+            "arch-c46",
+            "arch-c54",
+            "arch-c47",
+            "arch-c113"
+          ],
+          "relevant": [
+            "arch-c55"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 294.6
+        },
+        {
+          "query": "索引重建会阻塞线上检索吗？",
+          "retrieved": [
+            "arch-c53",
+            "arch-c52",
+            "arch-c50",
+            "arch-c70",
+            "arch-c115"
+          ],
+          "relevant": [
+            "arch-c53"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 343.3
+        },
+        {
+          "query": "文档删除后向量残留如何处理？",
+          "retrieved": [
+            "arch-c53",
+            "arch-c55",
+            "arch-c83",
+            "arch-c77",
+            "arch-c85"
+          ],
+          "relevant": [
+            "arch-c53"
+          ],
+          "recall": 1.0,
+          "mrr": 1.0,
+          "precision": 0.2,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 388.5
+        },
+        {
+          "query": "统一流式协议定义了哪些事件类型？",
+          "retrieved": [
+            "arch-c37",
+            "arch-c2",
+            "arch-c38",
+            "arch-c115",
+            "arch-c21"
+          ],
+          "relevant": [
+            "arch-c39",
+            "arch-c40",
+            "arch-c41",
+            "arch-c42"
+          ],
+          "recall": 0.0,
+          "mrr": 0.0,
+          "precision": 0.0,
+          "spanHit": 0.0,
+          "completeness": 0.0619,
+          "fullContainment": 0.0,
+          "rerankMs": 301.2
+        },
+        {
+          "query": "性能预算包含哪些阶段与指标？",
+          "retrieved": [
+            "arch-c107",
+            "arch-c3",
+            "arch-c109",
+            "arch-c2",
+            "arch-c66"
+          ],
+          "relevant": [
+            "arch-c107",
+            "arch-c108",
+            "arch-c109"
+          ],
+          "recall": 0.6667,
+          "mrr": 1.0,
+          "precision": 0.4,
+          "spanHit": 1.0,
+          "completeness": 1.0,
+          "fullContainment": 1.0,
+          "rerankMs": 292.0
+        }
+      ]
+    }
+  }
+}

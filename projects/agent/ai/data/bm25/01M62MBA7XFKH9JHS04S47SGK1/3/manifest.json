@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "kbId": "01M62MBA7XFKH9JHS04S47SGK1",
+  "indexVersion": 3,
+  "builtAt": 1793606610098,
+  "shards": [
+    {
+      "docId": "01M62MBQ4XS4WCWKWM0GH358EX",
+      "chunkCount": 1,
+      "checksum": "sha256:16223ecd0693ad133c56815ec7e5ff1c1a2635f64d4713f6e07fd152fa1863a9"
+    },
+    {
+      "docId": "01M62MBQ5NVQMQ2AYBQ3BPHG8Q",
+      "chunkCount": 1,
+      "checksum": "sha256:d15f39bf161259cbce0fe3bedc8b76126e84a4f922d33c8863ceee120a04eccc"
+    },
+    {
+      "docId": "01M62MS3QN3NXAR86PTRGNNTR3",
+      "chunkCount": 1,
+      "checksum": "sha256:03c3cbe4eb25e4218d8a1e7ed7b13cb8b5919e15701bcd422ab90a55d6af09f2"
+    },
+    {
+      "docId": "01M62MS7BAC0GH9RE99BE5ZEKS",
+      "chunkCount": 1,
+      "checksum": "sha256:cce0090105c9e194e76ccc60af9b5ee0d90fef7ff17c69c252251ea7d345903d"
+    }
+  ]
+}

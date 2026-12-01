@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import Sidebar from '@/components/Sidebar.astro';
+import MomentHighlights from '@/components/islands/MomentHighlights.vue';
+
+const posts = (await getCollection('posts', ({ data }) => data.status === 'published')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+const day = (value: Date) => value.toISOString().slice(0, 10);
+const since = posts.length ? day(posts[posts.length - 1].data.date) : '';
+const updatedAt = posts.length ? day(posts[0].data.date) : '';
+---
+
+<BaseLayout title="小站 · 记录技术与生活">
+  <Fragment slot="hero">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">记录 · 分享 · 生活</p>
+        <h1 class="hero-title" aria-label="相信记录的力量">
+          {'相信记录的力量'.split('').map((ch, index) => (
+            <span class="ch" style={`--i:${index}`} aria-hidden="true">{ch}</span>
+          ))}
+        </h1>
+        <p class="sub">把技术写成故事，把日子过成喜欢的样子</p>
+
+        <form class="quick" action="/search" method="get" role="search">
+          <span class="quick-ico" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            name="q"
+            placeholder="搜一搜小站里的文字…"
+            aria-label="站内搜索"
+            autocomplete="off"
+          />
+        </form>
+        <a class="wall-link" href="/wall">去留言墙看看 →</a>
+      </div>
+    </section>
+  </Fragment>
+
+  <div class="container layout">
+    <main class="main-col">
+      <div class="notice" data-reveal>
+        <span class="bell" aria-hidden="true">✿</span>
+        <p>欢迎光临 —— 这里已经能评论、点赞、搜索，还会慢慢长出打卡和弹幕，随便逛逛吧。</p>
+        <a href="/about">了解更多 »</a>
+      </div>
+
+      <section id="latest" data-reveal>
+        <div class="section-head">
+          <span class="ico">✦</span>
+          <h2>最新</h2>
+          <a href="/moments/">MORE »</a>
+        </div>
+        <div class="cards">
+          {posts.map((post) => (
+            <PostCard
+              id={post.id}
+              title={post.data.title}
+              description={post.data.description}
+              date={post.data.date}
+              no={post.data.no}
+              tags={post.data.tags}
+              type={post.data.type}
+              cover={post.data.cover}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <span class="ico">❖</span>
+          <h2>生活倒影</h2>
+          <a href="/moments/">MORE »</a>
+        </div>
+        <div class="moments">
+          <MomentHighlights client:idle />
+        </div>
+      </section>
+    </main>
+
+    <Sidebar
+      postCount={posts.length}
+      tags={tags}
+      since={since}
+      updatedAt={updatedAt}
+      recent={posts.slice(0, 2).map((post) => ({
+        id: post.id,
+        title: post.data.title,
+        date: post.data.date,
+        cover: post.data.cover
+      }))}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    height: calc(100vh - var(--header-h));
+    min-height: 480px;
+    display: grid;
+    place-items: center;
+    padding: 0 24px 90px;
+    overflow: hidden;
+  }
+  .hero-inner {
+    width: 100%;
+    text-align: center;
+    color: #fff;
+  }
+  .eyebrow {
+    margin: 0 0 16px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    letter-spacing: 8px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .hero-title {
+    margin: 0 0 18px;
+    font-size: clamp(38px, 6.4vw, var(--fs-hero));
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow: 0 6px 34px rgba(0, 0, 0, 0.5);
+  }
+  .hero-title .ch {
+    display: inline-block;
+  }
+  .sub {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  /* 壁纸上的极简搜索：回车直接进入 /search */
+  .quick {
+    margin: 38px auto 0;
+    width: min(420px, 78vw);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    transition: border-color 200ms linear, background 200ms linear;
+  }
+  .wall-link {
+    display: inline-block;
+    margin-top: 18px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.62);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+    padding-bottom: 2px;
+    transition: color 200ms linear, border-color 200ms linear;
+  }
+  .wall-link:hover {
+    color: #fff;
+    border-bottom-color: rgba(255, 255, 255, 0.6);
+  }
+  .quick:focus-within {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .quick-ico {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 15px;
+    line-height: 1;
+  }
+  .quick input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    letter-spacing: 1px;
+    appearance: none;
+  }
+  .quick input::placeholder {
+    color: rgba(255, 255, 255, 0.58);
+    letter-spacing: 1px;
+  }
+  .quick input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+  /* 逐字浮现 + 依次上浮，只在允许动效时启用 */
+  @media (prefers-reduced-motion: no-preference) {
+    .eyebrow {
+      animation: fade-up 620ms var(--ease-out) both;
+    }
+    .hero-title .ch {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(8px);
+      animation: char-in 560ms var(--ease-out) forwards;
+      animation-delay: calc(140ms + var(--i) * 75ms);
+    }
+    .sub {
+      animation: fade-up 620ms var(--ease-out) 780ms both;
+    }
+    .quick {
+      animation: fade-up 620ms var(--ease-out) 920ms both;
+    }
+    .wall-link {
+      animation: fade-up 620ms var(--ease-out) 1000ms both;
+    }
+  }
+  /* 滚动时 hero 轻微上浮淡出，跟进页面节奏 */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-inner {
+        animation: hero-drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 60vh;
+      }
+    }
+  }
+  @keyframes hero-drift {
+    to {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes char-in {
+    to {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 10px 16px;
+    border: 1px dashed var(--line-dash);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .notice p {
+    margin: 0;
+    flex: 1;
+  }
+  .notice a {
+    flex: 0 0 auto;
+    font-size: 12px;
+  }
+  .bell {
+    color: var(--brand);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 1400px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+  .moments {
+    display: grid;
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .hero {
+      min-height: 600px;
+    }
+  }
+</style>

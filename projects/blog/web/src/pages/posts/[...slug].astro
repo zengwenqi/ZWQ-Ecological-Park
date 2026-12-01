@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostLayout from '@/layouts/PostLayout.astro';
+import LikeButton from '@/components/islands/LikeButton.vue';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('posts', ({ data }) => data.status === 'published');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post }
+  }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BaseLayout
+  title={`${post.data.title} · 小站`}
+  headline={post.data.title}
+  description={post.data.description}
+  image={post.data.cover}
+  type="article"
+  publishedAt={post.data.date}
+  flush
+>
+  <PostLayout
+    title={post.data.title}
+    date={post.data.date}
+    no={post.data.no}
+    tags={post.data.tags}
+    description={post.data.description}
+    cover={post.data.cover}
+    headings={headings}
+    commentTargetId={post.id}
+  >
+    <Content />
+    <LikeButton slot="actions" client:visible targetType="article" targetId={post.id} />
+  </PostLayout>
+</BaseLayout>

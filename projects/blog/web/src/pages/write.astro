@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WriteArticle from '@/components/islands/WriteArticle.vue';
+---
+
+<BaseLayout title="投稿文章 · 小站" description="登录后向小站投稿，站长审核通过后发布。" solidHeader noindex>
+  <div class="sheet write-sheet" data-pagefind-ignore>
+    <WriteArticle client:load />
+  </div>
+</BaseLayout>
+
+<style>
+  .write-sheet {
+    padding-top: calc(var(--header-h) + 20px);
+  }
+</style>

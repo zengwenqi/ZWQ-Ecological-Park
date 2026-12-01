@@ -1,0 +1,181 @@
+---
+import UserMenu from '@/components/islands/UserMenu.vue';
+
+interface Props {
+  /** 没有 .sheet 抽屉的页面（管理台等）直接使用实底顶栏 */
+  solid?: boolean;
+}
+
+const { solid = false } = Astro.props;
+
+const nav = [
+  { href: '/', label: '首页', ico: '◆' },
+  { href: '/moments', label: '动态', ico: '❖' },
+  { href: '/music', label: '音乐', ico: '♫' },
+  { href: '/wall', label: '留言', ico: '✎' },
+  { href: '/archive', label: '归档', ico: '▤' },
+  { href: '/search', label: '搜索', ico: '⌕' },
+  { href: '/about', label: '关于', ico: '✿' }
+];
+const path = Astro.url.pathname;
+const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class:list={['head', { solid }]} data-pagefind-ignore>
+  <div class="inner">
+    <a class="brand" href="/">
+      <span class="dot" aria-hidden="true"></span>
+      <span>小站</span>
+    </a>
+
+    <nav aria-label="主导航">
+      {nav.map((item) => (
+        <a href={item.href} class={active(item.href) ? 'active' : ''}>
+          <span class="ico" aria-hidden="true">{item.ico}</span>
+          {item.label}
+        </a>
+      ))}
+      <button class="theme" type="button" aria-label="切换主题" data-action="theme">☾</button>
+      <UserMenu client:load />
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  document.querySelectorAll('[data-action="theme"]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') root.dataset.theme = 'dark';
+      else delete root.dataset.theme;
+      localStorage.setItem('theme', next);
+    });
+  });
+</script>
+
+<style>
+  .head {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--header-h);
+    z-index: 50;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background 200ms linear, border-color 200ms linear;
+    --head-ink: #ffffff;
+    --head-ink-2: rgba(255, 255, 255, 0.76);
+    --head-line: rgba(255, 255, 255, 0.32);
+    --head-hover: rgba(255, 255, 255, 0.14);
+  }
+  .head::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0) 100%);
+    opacity: 1;
+    transition: opacity 220ms linear;
+    pointer-events: none;
+  }
+  .head.solid {
+    background: var(--surface);
+    border-bottom-color: var(--line);
+    --head-ink: var(--ink);
+    --head-ink-2: var(--ink-2);
+    --head-line: var(--line);
+    --head-hover: rgba(0, 0, 0, 0.06);
+  }
+  .head.solid::before {
+    opacity: 0;
+  }
+  .inner {
+    position: relative;
+    width: 90%;
+    max-width: var(--container);
+    height: 100%;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-5);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-title);
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--head-ink);
+    transition: color 200ms linear;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--head-ink);
+    transition: border-color 200ms linear;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--head-ink-2);
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    transition: background 160ms linear, color 160ms linear;
+  }
+  nav a .ico {
+    font-size: 11px;
+    color: var(--head-ink);
+  }
+  nav a:hover,
+  nav a.active {
+    color: var(--head-ink);
+    background: var(--head-hover);
+  }
+  .theme {
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    border: 1px solid var(--head-line);
+    background: transparent;
+    color: var(--head-ink-2);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    transition: border-color 200ms linear, color 200ms linear;
+  }
+  .theme:hover {
+    color: var(--head-ink);
+  }
+  @media (max-width: 760px) {
+    nav a {
+      padding: 5px 6px;
+    }
+    nav a .ico {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .brand span:last-child {
+      display: none;
+    }
+  }
+  @media (max-width: 420px) {
+    nav {
+      gap: 0;
+    }
+    nav a {
+      padding: 5px 4px;
+      font-size: 12px;
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+{
+  "id": "agent",
+  "name": "Agent 工作台",
+  "tagline": "对话、知识库与工具调用于一体的个人 Agent 工作台。",
+  "description": "把多轮对话、文档检索与可复用的工具编排放在同一个界面里，作为整个生态的入口。",
+  "kind": "work",
+  "status": "active",
+  "url": "http://localhost:5173/",
+  "repo": null,
+  "docs": null,
+  "year": 2026,
+  "stack": ["Vue", "Spring Boot", "MySQL", "Redis"],
+  "accent": "#8ea2ff",
+  "cover": null,
+  "featured": true,
+  "order": 10,
+  "sso": true,
+  "hidden": false,
+  "links": [],
+  "gallery": []
+}

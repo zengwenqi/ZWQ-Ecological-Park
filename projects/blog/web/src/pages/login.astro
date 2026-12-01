@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LoginPanel from '@/components/islands/LoginPanel.vue';
+---
+
+<BaseLayout title="登录 · 小站" description="登录后可以发布文章、上传音乐、收藏喜欢的歌曲并创建自己的歌单。" noindex>
+  <section class="container login-wrap" data-pagefind-ignore>
+    <LoginPanel client:load />
+  </section>
+</BaseLayout>
+
+<style>
+  .login-wrap {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--header-h) - 220px);
+    padding-block: var(--sp-7) var(--sp-8);
+  }
+</style>

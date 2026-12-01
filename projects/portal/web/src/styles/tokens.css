@@ -1,0 +1,153 @@
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/BricolageGrotesque-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/BricolageGrotesque-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/fonts/InstrumentSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/fonts/InstrumentSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/InstrumentSerif-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0f;
+  --bg-elevated: #121218;
+  --surface: #15151c;
+  --surface-2: #1b1b23;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --ink: #f4f2ee;
+  --ink-2: #b9b6b0;
+  --ink-3: #807d78;
+
+  --focus: #8ea2ff;
+  --ok: #6ee7a8;
+  --warn: #f2c46d;
+  --danger: #ff7a7a;
+
+  --accent: #8ea2ff;
+  --accent-weak: rgba(142, 162, 255, 0.12);
+
+  --header-bg: rgba(11, 11, 15, 0.62);
+  --header-bg-strong: rgba(11, 11, 15, 0.88);
+  --panel: rgba(18, 18, 24, 0.96);
+  --overlay: rgba(5, 5, 8, 0.6);
+  --hover: rgba(255, 255, 255, 0.04);
+  --selection: rgba(142, 162, 255, 0.28);
+  --scroll-thumb: #2a2a34;
+  --body-glow-a: rgba(142, 162, 255, 0.12);
+  --body-glow-b: rgba(242, 196, 109, 0.06);
+  --shadow-header: 0 12px 40px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.28);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --font-display: 'Bricolage Grotesque', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+  --fs-display: clamp(42px, 6.4vw, 82px);
+  --fs-h1: clamp(30px, 3.6vw, 44px);
+  --fs-h2: clamp(22px, 2.2vw, 28px);
+  --fs-h3: 18px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-caption: 12px;
+
+  --container: 1200px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --header-h: 64px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f0ea;
+  --line: rgba(20, 20, 26, 0.09);
+  --line-strong: rgba(20, 20, 26, 0.18);
+
+  --ink: #17171c;
+  --ink-2: #4d4d55;
+  --ink-3: #83838b;
+
+  --focus: #4f63dd;
+  --ok: #1a9364;
+  --warn: #9a6a12;
+  --danger: #c74444;
+
+  --accent: #4f63dd;
+  --accent-weak: rgba(79, 99, 221, 0.1);
+
+  --header-bg: rgba(247, 246, 243, 0.7);
+  --header-bg-strong: rgba(247, 246, 243, 0.94);
+  --panel: rgba(255, 255, 255, 0.96);
+  --overlay: rgba(24, 24, 30, 0.32);
+  --hover: rgba(20, 20, 26, 0.05);
+  --selection: rgba(79, 99, 221, 0.18);
+  --scroll-thumb: #d6d4cd;
+  --body-glow-a: rgba(79, 99, 221, 0.1);
+  --body-glow-b: rgba(224, 176, 92, 0.12);
+  --shadow-header: 0 12px 36px rgba(24, 24, 30, 0.08);
+  --shadow-md: 0 18px 44px rgba(24, 24, 30, 0.12);
+  --shadow-lg: 0 28px 70px rgba(24, 24, 30, 0.18);
+  --shadow-card: 0 24px 56px rgba(24, 24, 30, 0.1);
+}

@@ -1,0 +1,118 @@
+{
+  "pages": [
+    {
+      "path": "modules/intro/pages/index",
+      "style": { "navigationBarTitleText": "AgentHub" }
+    },
+    {
+      "path": "modules/blog/pages/index",
+      "style": { "navigationBarTitleText": "博客", "navigationStyle": "custom" }
+    },
+    {
+      "path": "modules/blog/pages/post",
+      "style": { "navigationBarTitleText": "文章" }
+    },
+    {
+      "path": "modules/blog/pages/tags",
+      "style": { "navigationBarTitleText": "标签" }
+    },
+    {
+      "path": "modules/blog/pages/tag",
+      "style": { "navigationBarTitleText": "标签详情" }
+    },
+    {
+      "path": "modules/blog/pages/archive",
+      "style": { "navigationBarTitleText": "归档" }
+    },
+    {
+      "path": "modules/blog/pages/moments",
+      "style": { "navigationBarTitleText": "动态" }
+    },
+    {
+      "path": "modules/blog/pages/wall",
+      "style": { "navigationBarTitleText": "留言墙" }
+    },
+    {
+      "path": "modules/blog/pages/music",
+      "style": { "navigationBarTitleText": "音乐" }
+    },
+    {
+      "path": "modules/blog/pages/playlist",
+      "style": { "navigationBarTitleText": "歌单" }
+    },
+    {
+      "path": "modules/blog/pages/about",
+      "style": { "navigationBarTitleText": "关于" }
+    },
+    {
+      "path": "modules/blog/pages/me",
+      "style": { "navigationBarTitleText": "我的博客" }
+    },
+    {
+      "path": "modules/blog/pages/author",
+      "style": { "navigationBarTitleText": "作者主页" }
+    },
+    {
+      "path": "modules/blog/pages/write",
+      "style": { "navigationBarTitleText": "投稿" }
+    },
+    {
+      "path": "modules/blog/pages/food",
+      "style": { "navigationBarTitleText": "食记" }
+    },
+    {
+      "path": "modules/blog/pages/food-spot",
+      "style": { "navigationBarTitleText": "店铺" }
+    },
+    {
+      "path": "modules/blog/pages/food-detail",
+      "style": { "navigationBarTitleText": "食记详情" }
+    },
+    {
+      "path": "modules/blog/pages/food-mine",
+      "style": { "navigationBarTitleText": "我的食记" }
+    },
+    {
+      "path": "modules/blog/pages/food-album",
+      "style": { "navigationBarTitleText": "食记相册" }
+    },
+    {
+      "path": "modules/blog/pages/food-publish",
+      "style": { "navigationBarTitleText": "记录食记" }
+    },
+    {
+      "path": "modules/blog/pages/food-map",
+      "style": { "navigationBarTitleText": "味觉地图" }
+    },
+    {
+      "path": "modules/agent/pages/conversations",
+      "style": { "navigationBarTitleText": "Agent" }
+    },
+    {
+      "path": "modules/agent/pages/chat",
+      "style": { "navigationBarTitleText": "对话" }
+    },
+    {
+      "path": "modules/agent/pages/settings",
+      "style": { "navigationBarTitleText": "设置" }
+    },
+    {
+      "path": "modules/sso/pages/login",
+      "style": { "navigationBarTitleText": "登录" }
+    },
+    {
+      "path": "modules/sso/pages/profile",
+      "style": { "navigationBarTitleText": "我的" }
+    },
+    {
+      "path": "common/webview",
+      "style": { "navigationBarTitleText": "网页" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "AgentHub",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f5f7fb"
+  }
+}

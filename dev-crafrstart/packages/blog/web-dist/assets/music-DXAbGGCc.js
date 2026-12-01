@@ -1,0 +1,1 @@
+const n=[{key:"chinese",label:"华语"},{key:"japanese",label:"日语"},{key:"korean",label:"韩语"},{key:"western",label:"欧美"},{key:"anime",label:"动漫"},{key:"pure",label:"纯音乐"},{key:"other",label:"其他"}];function b(l){var e;return((e=n.find(a=>a.key===l))==null?void 0:e.label)??"其他"}export{n as M,b as m};

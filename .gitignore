@@ -1,0 +1,48 @@
+# dependencies
+node_modules/
+
+# python virtualenv & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# java / maven build
+target/
+# 打包产物副本（dev-crafrstart/packages 下的 jar）
+*.jar
+
+# frontend build output
+dist/
+# uni-app 原生打包产物
+unpackage/
+
+# IDE / 系统缓存
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.pytest_cache/
+*.egg-info/
+
+# 工具私有数据（WorkBuddy 项目记忆、Trae 文档）
+.workbuddy/
+.trae/
+
+# 浏览器自动化 / 截图临时目录
+.tmp/
+*-profile/
+.verify-*/
+.diag-*/
+
+# 构建期文章快照：每次 prebuild 重新生成
+projects/blog/web/src/content/posts/generated/
+
+# logs
+*.log
+logs/
+
+# secrets & local env
+.env
+.env.local
+.env.*.local

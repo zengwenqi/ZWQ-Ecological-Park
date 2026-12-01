@@ -1,0 +1,53 @@
+/* 设计 token：组件内用 CSS 变量，避免各页面重复写色值 */
+page,
+:root {
+  --ah-brand: #3b6ef5;
+  --ah-brand-soft: rgba(59, 110, 245, 0.12);
+  --ah-ink: #1b2333;
+  --ah-ink-2: #4a5568;
+  --ah-ink-3: #8a94a6;
+  --ah-line: #e6e9f0;
+  --ah-bg: #f5f7fb;
+  --ah-card: #ffffff;
+  --ah-fill: #f2f4f8;
+  --ah-press: #eef2fd;
+  --ah-chrome: rgba(255, 255, 255, 0.96);
+  --ah-danger: #e5484d;
+  --ah-success: #18a058;
+  --ah-radius: 12px;
+  --ah-shadow: 0 2px 12px rgba(27, 35, 51, 0.05);
+  --ah-gutter: 16px;
+  --ah-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 深色模式：由 core/theme/theme.ts 给 html 写入 data-theme="dark" */
+@mixin ah-dark-tokens {
+  --ah-brand: #7f9bff;
+  --ah-brand-soft: rgba(127, 155, 255, 0.16);
+  --ah-ink: #f2f2f2;
+  --ah-ink-2: #b4b4b4;
+  --ah-ink-3: #7e7e7e;
+  --ah-line: #262626;
+  --ah-bg: #0a0a0a;
+  --ah-card: #131313;
+  --ah-fill: #1b1b1b;
+  --ah-press: #202124;
+  --ah-chrome: rgba(19, 19, 19, 0.96);
+  --ah-danger: #f2555a;
+  --ah-success: #3fbf7f;
+  --ah-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme='dark'] {
+  @include ah-dark-tokens;
+}
+
+/* uni-app H5 会把 page 编译成 uni-page-body，需单独覆盖其上的变量 */
+:root[data-theme='dark'] page {
+  @include ah-dark-tokens;
+}
+
+page {
+  background: var(--ah-bg);
+  color: var(--ah-ink);
+}

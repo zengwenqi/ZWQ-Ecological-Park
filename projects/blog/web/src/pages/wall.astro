@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MessageWall from '@/components/islands/MessageWall.vue';
+---
+
+<BaseLayout
+  title="留言墙 · 小站"
+  description="在屋顶与远山之间，留下一句话。"
+  bg="/images/wall-bg.jpg"
+  bare
+>
+  <div class="wall-page">
+    <MessageWall client:load />
+  </div>
+</BaseLayout>
+
+<style>
+  .wall-page {
+    position: relative;
+    min-height: 100vh;
+  }
+  /* 压暗壁纸，保证白色留言气泡读得清 */
+  .wall-page::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(
+      130% 90% at 50% 38%,
+      rgba(0, 0, 0, 0.16) 0%,
+      rgba(0, 0, 0, 0.44) 100%
+    );
+    pointer-events: none;
+  }
+  .wall-page :global(.wall) {
+    position: relative;
+    z-index: 1;
+  }
+</style>

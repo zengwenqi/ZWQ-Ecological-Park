@@ -1,0 +1,275 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import GlobalPlayer from '@/components/islands/GlobalPlayer.vue';
+import { SITE_URL, SITE_NAME, SITE_DESC, SITE_IMAGE } from '@/lib/site';
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  /** JSON-LD 的 headline，文章页传纯文章标题（不带站名后缀），默认用 title */
+  headline?: string;
+  description?: string;
+  noindex?: boolean;
+  /** 内容顶部不需要壁纸渐变的留白（例如文章页的封面直接铺满） */
+  flush?: boolean;
+  /** 独立页面的背景图，默认使用北极壁纸 */
+  bg?: string;
+  /** 不套白色内容看板，内容直接铺在壁纸上（留言墙等满屏页面） */
+  bare?: boolean;
+  /** 无 .sheet 抽屉时让顶栏保持实底，避免白字压在浅色内容上 */
+  solidHeader?: boolean;
+  /** 分享卡片图，相对路径会补全为站点绝对地址 */
+  image?: string;
+  /** Open Graph 类型 */
+  type?: 'website' | 'article';
+  /** 文章发布时间，用于 article:published_time */
+  publishedAt?: Date;
+}
+
+const {
+  title,
+  headline = title,
+  description = SITE_DESC,
+  noindex = false,
+  flush = false,
+  bg,
+  bare = false,
+  solidHeader = false,
+  image = SITE_IMAGE,
+  type = 'website',
+  publishedAt
+} = Astro.props;
+const hasHero = Astro.slots.has('hero');
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = new URL(image, SITE_URL).href;
+
+// JSON-LD：全站 WebSite + Person，文章页追加 BlogPosting
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESC,
+      inLanguage: 'zh-CN'
+    },
+    {
+      '@type': 'Person',
+      name: '站长',
+      url: SITE_URL
+    },
+    ...(type === 'article' && publishedAt
+      ? [
+          {
+            '@type': 'BlogPosting',
+            headline,
+            description,
+            image: ogImage,
+            datePublished: publishedAt.toISOString(),
+            mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+            author: { '@type': 'Person', name: '站长' },
+            inLanguage: 'zh-CN'
+          }
+        ]
+      : [])
+  ]
+};
+// 转义 < 防止字符串里的 </script> 提前闭合标签
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f5f5f5" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="zh_CN" />
+    {type === 'article' && publishedAt && (
+      <meta property="article:published_time" content={publishedAt.toISOString()} />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS`} href="/rss.xml" />
+    <link rel="preload" href="/fonts/smiley-sans-subset.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={jsonLdHtml} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="generator" content={Astro.generator} />
+    <ClientRouter />
+    <title>{title}</title>
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark') document.documentElement.dataset.theme = 'dark';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('reveal-ready');
+      }
+    </script>
+  </head>
+  <body>
+    <div
+      class="wallpaper"
+      aria-hidden="true"
+      style={bg ? `--wallpaper:url('${bg}')` : undefined}
+    ></div>
+    <div class="scroll-rail" data-scroll-rail aria-hidden="true"><span class="scroll-thumb"></span></div>
+    <SiteHeader solid={solidHeader} />
+    <slot name="hero" />
+    {bare ? (
+      <main class="bare">
+        <slot />
+      </main>
+    ) : (
+      <div class:list={['sheet', { 'with-hero': hasHero, flush }]}>
+        <div class="grab" data-sheet-grab aria-label="向上拖动内容" role="button" tabindex="0">
+          <span></span>
+        </div>
+        <div class="sheet-body">
+          <slot />
+        </div>
+        <SiteFooter />
+      </div>
+    )}
+    <!-- 全局播放器：transition:persist 让 DOM 跨页保留，音频元素由 player store 单例持有 -->
+    <div class="player-host" transition:persist="global-player">
+      <GlobalPlayer client:only="vue" />
+    </div>
+    <script is:inline>
+      // 顶栏在壁纸上用白字，抽屉盖住后切成黑字；事件委托可跨 ClientRouter 转场复用
+      const syncHead = () => {
+        const head = document.querySelector('.head');
+        const sheet = document.querySelector('.sheet');
+        if (!head || !sheet) return;
+        head.classList.toggle('solid', sheet.getBoundingClientRect().top <= 24);
+      };
+      syncHead();
+      addEventListener('scroll', syncHead, { passive: true });
+      addEventListener('resize', syncHead);
+      document.addEventListener('astro:after-swap', syncHead);
+
+      // 抽屉把手：按住往上拖，内容跟着壁纸一起上滑
+      let dragging = false;
+      let lastY = 0;
+      let moved = 0;
+      const grabOf = (event) =>
+        event.target instanceof Element ? event.target.closest('[data-sheet-grab]') : null;
+      const stop = () => {
+        dragging = false;
+        document.body.classList.remove('grabbing');
+      };
+
+      document.addEventListener('pointerdown', (event) => {
+        const grab = grabOf(event);
+        if (!grab) return;
+        dragging = true;
+        moved = 0;
+        lastY = event.clientY;
+        grab.setPointerCapture(event.pointerId);
+        document.body.classList.add('grabbing');
+      });
+      document.addEventListener('pointermove', (event) => {
+        if (!dragging) return;
+        const dy = lastY - event.clientY;
+        if (dy !== 0) {
+          window.scrollBy(0, dy);
+          moved += Math.abs(dy);
+          lastY = event.clientY;
+        }
+      });
+      document.addEventListener('pointerup', stop);
+      document.addEventListener('pointercancel', stop);
+      document.addEventListener('click', (event) => {
+        const grab = grabOf(event);
+        if (!grab || moved > 6) {
+          moved = 0;
+          return;
+        }
+        window.scrollBy({ top: innerHeight * 0.6, behavior: 'smooth' });
+      });
+      document.addEventListener('keydown', (event) => {
+        if ((event.key === 'Enter' || event.key === ' ') && grabOf(event)) {
+          event.preventDefault();
+          window.scrollBy({ top: innerHeight * 0.6, behavior: 'smooth' });
+        }
+      });
+
+      // 页面内自定义滚动条：滚动时浮现，静止后淡出
+      let railIdle;
+      let railRaf = 0;
+      const railEl = () => document.querySelector('[data-scroll-rail]');
+      const paintRail = () => {
+        const rail = railEl();
+        const thumb = rail?.querySelector('.scroll-thumb');
+        if (!rail || !thumb) return;
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - innerHeight;
+        if (max <= 4) {
+          rail.classList.remove('active');
+          return;
+        }
+        const railH = rail.clientHeight;
+        const h = Math.max(36, Math.round((railH * innerHeight) / doc.scrollHeight));
+        const y = Math.round((doc.scrollTop / max) * (railH - h));
+        thumb.style.height = `${h}px`;
+        thumb.style.transform = `translate3d(0, ${y}px, 0)`;
+      };
+      const onRailScroll = () => {
+        const rail = railEl();
+        if (!rail) return;
+        rail.classList.add('active');
+        clearTimeout(railIdle);
+        railIdle = setTimeout(() => rail.classList.remove('active'), 900);
+        if (!railRaf) {
+          railRaf = requestAnimationFrame(() => {
+            railRaf = 0;
+            paintRail();
+          });
+        }
+      };
+      addEventListener('scroll', onRailScroll, { passive: true });
+      addEventListener('resize', paintRail);
+      addEventListener('load', paintRail);
+
+      // 元素进入视口时柔和上浮
+      const revealIO = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-in');
+            revealIO.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.08 }
+      );
+      const initReveal = () => {
+        // ClientRouter 转场会重建 html 属性，这里补回显现开关
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('reveal-ready');
+        }
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+          // 已在视口内或上方的元素直接显现，避免直接命中锚点时内容空白
+          if (el.getBoundingClientRect().top < innerHeight * 0.92) {
+            el.classList.add('is-in');
+          } else {
+            revealIO.observe(el);
+          }
+        });
+        paintRail();
+      };
+      initReveal();
+      document.addEventListener('astro:after-swap', initReveal);
+    </script>
+  </body>
+</html>

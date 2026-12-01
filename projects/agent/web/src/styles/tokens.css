@@ -1,0 +1,94 @@
+:root {
+  /* ---------- 品牌与语义色 ---------- */
+  /* 品牌主色取自 logo 的青蓝体系：主色偏深保证可读性，亮青作为点缀色 */
+  --ah-color-brand: #0e7490;
+  --ah-color-brand-hover: #0891b2;
+  --ah-color-brand-active: #155e75;
+  --ah-color-brand-soft: #e6f5f8;
+  --ah-color-brand-contrast: #ffffff;
+  --ah-color-accent: #22d3ee;
+  --ah-color-accent-soft: rgba(34, 211, 238, 0.12);
+
+  --ah-color-success: #15803d;
+  --ah-color-warning: #b45309;
+  --ah-color-danger: #b91c1c;
+  --ah-color-info: #64748b;
+
+  /* 路由路径色 */
+  --ah-color-route-fast: #0e7490;
+  --ah-color-route-deep: #7c3aed;
+
+  /* ---------- 圆角 ---------- */
+  --ah-radius-xs: 4px;
+  --ah-radius-sm: 6px;
+  --ah-radius-md: 10px;
+  --ah-radius-lg: 14px;
+  --ah-radius-xl: 20px;
+  --ah-radius-full: 999px;
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --ah-space-1: 4px;
+  --ah-space-2: 8px;
+  --ah-space-3: 12px;
+  --ah-space-4: 16px;
+  --ah-space-5: 20px;
+  --ah-space-6: 24px;
+  --ah-space-7: 28px;
+  --ah-space-8: 32px;
+  --ah-space-10: 40px;
+  --ah-space-12: 48px;
+  --ah-space-16: 64px;
+
+  /* ---------- 字体 ---------- */
+  --ah-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --ah-font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --ah-font-size-xs: 12px;
+  --ah-font-size-sm: 13px;
+  --ah-font-size-base: 14px;
+  --ah-font-size-lg: 15px;
+  --ah-font-size-xl: 17px;
+  --ah-font-size-2xl: 22px;
+  --ah-line-height-base: 22px;
+  --ah-line-height-tight: 1.35;
+
+  /* ---------- 阴影 ---------- */
+  --ah-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ah-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ah-shadow-md: 0 6px 20px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --ah-shadow-lg: 0 18px 40px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  --ah-shadow-glow: 0 8px 24px -10px rgba(34, 211, 238, 0.45);
+
+  /* ---------- 代码高亮配色（亮色） ---------- */
+  --ah-code-bg: #f8fafc;
+  --ah-code-head-bg: #eef2f7;
+  --ah-code-head-fg: #64748b;
+  --ah-code-border: #e2e8f0;
+  --ah-code-fg: #1e293b;
+  --ah-code-inline-bg: #eef2f7;
+  --ah-code-inline-fg: #0f766e;
+  --ah-code-comment: #6b7a8f;
+  --ah-code-keyword: #8b3ec8;
+  --ah-code-string: #0f7b4a;
+  --ah-code-number: #b45309;
+  --ah-code-title: #1d4ed8;
+  --ah-code-builtin: #0e7490;
+  --ah-code-attr: #a16207;
+  --ah-code-variable: #7c3aed;
+  --ah-code-meta: #64748b;
+  --ah-code-tag: #b91c1c;
+
+  /* ---------- 布局尺寸 ---------- */
+  --ah-topbar-height: 60px;
+  --ah-sidenav-width: 232px;
+  --ah-sidenav-collapsed-width: 0px;
+  --ah-statusbar-height: 30px;
+
+  /* ---------- 动效 ---------- */
+  --ah-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ah-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ah-ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --ah-duration-fast: 140ms;
+  --ah-duration: 220ms;
+  --ah-duration-slow: 380ms;
+}

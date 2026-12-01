@@ -1,0 +1,16 @@
+{
+  "id": "sso",
+  "name": "统一身份中心",
+  "tagline": "一次登录，全站通行",
+  "description": "轻量 OIDC Provider，博客、Agent 与门户共用一套账号。",
+  "kind": "infra",
+  "status": "active",
+  "url": "http://localhost:8070/",
+  "year": 2026,
+  "stack": ["Spring Boot", "Redis", "OIDC"],
+  "accent": "#6EE7A8",
+  "featured": false,
+  "order": 90,
+  "sso": false,
+  "hidden": true
+}

@@ -1,0 +1,16 @@
+/* 本地字体子集（GB2312 一级汉字 + 站点用字 + 标点），生成方式见 docs/blog/08-SEO与性能.md */
+@font-face {
+  font-family: 'Smiley Sans';
+  src: url('/fonts/smiley-sans-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LXGW WenKai Screen';
+  src: url('/fonts/lxgw-wenkai-screen-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

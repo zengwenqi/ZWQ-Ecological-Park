@@ -1,0 +1,62 @@
+---
+site:
+  name: "AgentHub"
+  owner: "zengwenqi"
+  title: "AgentHub · 个人开发者生态"
+  description: "一个开发者把做过的项目摆出来的地方。"
+hero:
+  eyebrow: "PERSONAL DEVELOPER ECOSYSTEM"
+  title: "生态开发进行中..."
+  subtitle: "开发主流项目，不断学习进步"
+  primaryCta:
+    label: "浏览项目"
+    href: "/projects"
+  secondaryCta:
+    label: "读文章"
+    href: "/writing"
+now:
+  status: "门户 MVP"
+  main: "将门户页面的风格和ui样式进行提升"
+  recent: "博客食记完成地图自动打点。"
+  next: "门户接入 OIDC，并补齐项目互链。"
+  updatedAt: "2026-11-24"
+stack:
+- group: "语言"
+  items:
+  - "Java"
+  - "TypeScript"
+  - "Python"
+- group: "框架"
+  items:
+  - "Spring Boot"
+  - "Vue"
+  - "FastAPI"
+- group: "基础设施"
+  items:
+  - "MySQL"
+  - "Redis"
+  - "MinIO"
+  - "Nginx"
+- group: "关注"
+  items:
+  - "Agent 编排"
+  - "RAG"
+  - "可观测性"
+timeline:
+- date: "2026-11"
+  title: "门户设计定稿"
+  description: "确认陈列型 MVP、清单驱动与独立部署。"
+  type: "design"
+- date: "2026-10"
+  title: "博客接入统一身份"
+  description: "OIDC 授权码 + PKCE，单点登出。"
+  type: "migration"
+contact:
+- label: "GitHub"
+  value: "@zengwenqi"
+  href: "https://github.com/"
+- label: "邮箱"
+  value: "hello@example.dev"
+  href: "mailto:hello@example.dev"
+aboutMarkdown: "## 我在做什么\n\n用几件能跑的作品，把 Agent 工程、内容系统与身份体系串起来：\n一个负责对话与知识库的工作台，一个长期\
+  写作的内容站，\n以及让它们共用一套账号的身份中心。\n\n这个门户只做三件事：把作品摆出来、说明我正在做什么、把你送到该去的地方。\n"

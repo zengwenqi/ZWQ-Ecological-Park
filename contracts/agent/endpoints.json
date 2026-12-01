@@ -1,0 +1,2191 @@
+{
+  "version": "1.0",
+  "batch": "Q",
+  "baseUrl": "/api/v1",
+  "endpoints": [
+    {
+      "id": "A-10",
+      "method": "POST",
+      "path": "/auth/forgot-password",
+      "auth": "public",
+      "description": "申请密码重置令牌，恒返回成功以避免枚举邮箱；配置 SMTP 时发送重置邮件，未启用时降级为服务端日志输出重置链接",
+      "request": {
+        "email": "string(<=128, 邮箱)"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "A-11",
+      "method": "POST",
+      "path": "/auth/reset-password",
+      "auth": "public",
+      "description": "使用一次性令牌设置新密码，成功后吊销全部 Refresh Token 并写入安全通知",
+      "request": {
+        "token": "string(<=128)",
+        "newPassword": "string(8-64)"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [10008, 10015, 400]
+    },
+    {
+      "id": "C-14",
+      "method": "GET",
+      "path": "/conversations/{id}/export",
+      "auth": "bearer",
+      "description": "导出会话为 Markdown 或 JSON 附件",
+      "request": {
+        "id": "path, 会话 ID",
+        "format": "query, md|markdown|json，缺省 md"
+      },
+      "response": "application/octet-stream，Content-Disposition: attachment",
+      "errorCodes": [20004, 400]
+    },
+    {
+      "id": "G-01",
+      "method": "GET",
+      "path": "/search",
+      "auth": "bearer",
+      "description": "全局搜索会话标题、消息正文与知识库文档名，仅返回本人数据，可按类型过滤",
+      "request": {
+        "q": "query, 关键词",
+        "limit": "query, 1-50，缺省 10",
+        "type": "query, all|conversation|message|document，缺省 all"
+      },
+      "response": "{ items: [{ type, id, title, snippet, conversationId, kbId, updatedAt }] }",
+      "errorCodes": [400]
+    },
+    {
+      "id": "N-01",
+      "method": "GET",
+      "path": "/notifications",
+      "auth": "bearer",
+      "description": "分页查询当前用户站内通知，支持类型与未读过滤",
+      "request": {
+        "type": "query, quota|security|eval|workflow|system，缺省不过滤",
+        "unreadOnly": "query, boolean，缺省 false",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-50，缺省 20"
+      },
+      "response": "PageResult<{ id, type, level, title, content, link, read, createdAt, readAt }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "N-02",
+      "method": "GET",
+      "path": "/notifications/unread-count",
+      "auth": "bearer",
+      "description": "查询当前用户未读通知数量，供顶栏铃铛角标轮询",
+      "request": {},
+      "response": "{ unread: number }",
+      "errorCodes": []
+    },
+    {
+      "id": "N-03",
+      "method": "POST",
+      "path": "/notifications/{id}/read",
+      "auth": "bearer",
+      "description": "将单条通知标记为已读",
+      "request": {
+        "id": "path, 通知 ID"
+      },
+      "response": "{ id, type, level, title, content, link, read, createdAt, readAt }",
+      "errorCodes": [80009]
+    },
+    {
+      "id": "N-04",
+      "method": "POST",
+      "path": "/notifications/read-all",
+      "auth": "bearer",
+      "description": "将当前用户全部未读通知标记为已读",
+      "request": {},
+      "response": "Result<Void>",
+      "errorCodes": []
+    },
+    {
+      "id": "N-05",
+      "method": "DELETE",
+      "path": "/notifications/{id}",
+      "auth": "bearer",
+      "description": "逻辑删除单条通知",
+      "request": {
+        "id": "path, 通知 ID"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [80009]
+    },
+    {
+      "id": "S-06",
+      "method": "GET",
+      "path": "/usage/quota",
+      "auth": "bearer",
+      "description": "当日额度快照，用于对话页配额横幅与发送禁用态",
+      "request": {},
+      "response": "{ date, dailyQuota, used, remaining, ratio, exhausted, requests }",
+      "errorCodes": []
+    },
+    {
+      "id": "E-01",
+      "method": "GET",
+      "path": "/exports/conversations",
+      "auth": "bearer",
+      "description": "导出当前用户全部会话清单为 CSV 或 JSON 附件",
+      "request": {
+        "format": "query, csv|json，缺省 csv"
+      },
+      "response": "text/csv 或 application/json，Content-Disposition: attachment",
+      "errorCodes": [400]
+    },
+    {
+      "id": "E-02",
+      "method": "GET",
+      "path": "/exports/usage",
+      "auth": "bearer",
+      "description": "导出当前用户近 30 天用量日汇总为 CSV 或 JSON 附件",
+      "request": {
+        "format": "query, csv|json，缺省 csv"
+      },
+      "response": "text/csv 或 application/json，Content-Disposition: attachment",
+      "errorCodes": [400]
+    },
+    {
+      "id": "J-01",
+      "method": "GET",
+      "path": "/auth/tokens",
+      "auth": "bearer",
+      "description": "列出当前用户的个人访问令牌，仅返回前缀、权限范围、IP 白名单、限流值与使用情况",
+      "request": {},
+      "response": "[{ id, name, prefix, scopes, allowedCidrs, rateLimitPerMin, expiresAt, lastUsedAt, createdAt, expired }]",
+      "errorCodes": []
+    },
+    {
+      "id": "J-02",
+      "method": "POST",
+      "path": "/auth/tokens",
+      "auth": "bearer",
+      "description": "创建个人访问令牌，可指定 read/write 权限范围、IP 白名单与每分钟请求上限，明文 token 仅在本次响应返回一次，单用户最多 10 个有效令牌",
+      "request": {
+        "name": "string(<=64)",
+        "expiresInDays": "0-3650，缺省或 0 表示永不过期",
+        "scopes": "string[]，read|write，缺省两者都授予",
+        "allowedCidrs": "string[]，最多 20 项，支持单个 IPv4 与 CIDR，缺省不限制来源",
+        "rateLimitPerMin": "int，0-6000，缺省 60，0 表示不限频"
+      },
+      "response": "201 { id, name, prefix, scopes, allowedCidrs, rateLimitPerMin, token, expiresAt, createdAt }",
+      "errorCodes": [10018, 400]
+    },
+    {
+      "id": "J-03",
+      "method": "DELETE",
+      "path": "/auth/tokens/{id}",
+      "auth": "bearer",
+      "description": "吊销个人访问令牌，立即失效",
+      "request": {
+        "id": "path, 令牌记录 ID"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [10017]
+    },
+    {
+      "id": "J-04",
+      "method": "GET",
+      "path": "/notifications/preferences",
+      "auth": "bearer",
+      "description": "查询站内通知类型开关与免打扰时段，security 类型 locked 恒为开启且不可免打扰",
+      "request": {},
+      "response": "[{ type, inApp, locked, dndEnabled, dndStart, dndEnd }]",
+      "errorCodes": []
+    },
+    {
+      "id": "J-05",
+      "method": "PUT",
+      "path": "/notifications/preferences",
+      "auth": "bearer",
+      "description": "批量更新站内通知类型开关与免打扰时段，返回更新后的完整偏好",
+      "request": {
+        "items": "[{ type, inApp, dndEnabled, dndStart, dndEnd }]，1-10 条；dndStart/dndEnd 为 HH:mm，启用免打扰时必填"
+      },
+      "response": "[{ type, inApp, locked, dndEnabled, dndStart, dndEnd }]",
+      "errorCodes": [400]
+    },
+    {
+      "id": "J-06",
+      "method": "POST",
+      "path": "/notifications/batch-read",
+      "auth": "bearer",
+      "description": "批量标记已读，返回实际更新条数",
+      "request": {
+        "ids": "string[]，1-100 条"
+      },
+      "response": "number",
+      "errorCodes": [400]
+    },
+    {
+      "id": "J-07",
+      "method": "DELETE",
+      "path": "/notifications/batch",
+      "auth": "bearer",
+      "description": "批量逻辑删除通知，返回实际删除条数",
+      "request": {
+        "ids": "string[]，1-100 条"
+      },
+      "response": "number",
+      "errorCodes": [400]
+    },
+    {
+      "id": "J-08",
+      "method": "GET",
+      "path": "/conversations/{id}/messages/search",
+      "auth": "bearer",
+      "description": "会话内消息搜索，返回命中消息 ID 与前后文片段",
+      "request": {
+        "id": "path, 会话 ID",
+        "q": "query, 关键词 1-100 字",
+        "limit": "query, 1-50，缺省 20"
+      },
+      "response": "[{ messageId, role, snippet, createdAt }]",
+      "errorCodes": [20004, 20005, 400]
+    },
+    {
+      "id": "J-09",
+      "method": "GET",
+      "path": "/announcements/active",
+      "auth": "bearer",
+      "description": "当前生效的系统公告，含状态、置顶信息与当前用户已读标记，最多 5 条，置顶优先",
+      "request": {},
+      "response": "[{ id, title, content, level, status, pinned, publisherName, publishAt, createdAt, expiresAt, read }]",
+      "errorCodes": []
+    },
+    {
+      "id": "J-10",
+      "method": "GET",
+      "path": "/admin/announcements",
+      "auth": "bearer+admin",
+      "description": "管理员分页查询公告，可按状态过滤，置顶优先",
+      "request": {
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-50，缺省 20",
+        "status": "query, draft|scheduled|published，缺省全部"
+      },
+      "response": "PageResult<{ id, title, content, level, status, pinned, publisherName, publishAt, createdAt, expiresAt }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "J-11",
+      "method": "POST",
+      "path": "/admin/announcements",
+      "auth": "bearer+admin",
+      "description": "创建公告：published 立即发布并广播站内通知，scheduled 到点由定时任务发布，draft 仅保存",
+      "request": {
+        "title": "string(<=120)",
+        "content": "string(<=1000)",
+        "level": "string，缺省 info",
+        "status": "string，draft|scheduled|published，缺省 published",
+        "publishAt": "long，毫秒时间戳，status=scheduled 时必填且需晚于当前时间",
+        "pinned": "boolean，缺省 false",
+        "expiresAt": "long，毫秒时间戳，为空表示长期有效"
+      },
+      "response": "201 { id, title, content, level, status, pinned, publisherName, publishAt, createdAt, expiresAt }",
+      "errorCodes": [400]
+    },
+    {
+      "id": "J-12",
+      "method": "DELETE",
+      "path": "/admin/announcements/{id}",
+      "auth": "bearer+admin",
+      "description": "逻辑删除公告",
+      "request": {
+        "id": "path, 公告 ID"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [80010]
+    },
+    {
+      "id": "K-20",
+      "method": "GET",
+      "path": "/auth/tokens/{id}/usage",
+      "auth": "bearer",
+      "description": "查询个人访问令牌最近的调用记录，按时间倒序，最多返回 100 条",
+      "request": {
+        "id": "path, 令牌记录 ID",
+        "limit": "query, 1-100，缺省 20"
+      },
+      "response": "[{ id, method, path, status, createdAt }]",
+      "errorCodes": [10017, 400]
+    },
+    {
+      "id": "K-21",
+      "method": "POST",
+      "path": "/admin/announcements/{id}/publish",
+      "auth": "bearer+admin",
+      "description": "立即发布草稿或定时公告，已发布公告幂等返回，发布时广播站内通知",
+      "request": {
+        "id": "path, 公告 ID"
+      },
+      "response": "{ id, title, content, level, status, pinned, publisherName, publishAt, createdAt, expiresAt }",
+      "errorCodes": [80010]
+    },
+    {
+      "id": "K-22",
+      "method": "DELETE",
+      "path": "/notifications",
+      "auth": "bearer",
+      "description": "按类型清空本人通知，返回实际删除条数",
+      "request": {
+        "type": "query, quota|security|eval|workflow|system"
+      },
+      "response": "number",
+      "errorCodes": [400]
+    },
+    {
+      "id": "K-23",
+      "method": "POST",
+      "path": "/conversations/batch",
+      "auth": "bearer",
+      "description": "会话批量操作：archive/unarchive/delete/tag，返回实际影响条数，最多 50 个会话",
+      "request": {
+        "action": "string，archive|unarchive|delete|tag",
+        "ids": "string[]，1-50 个会话 ID",
+        "tags": "string[]，action=tag 时必填，最多 5 个，单个不超过 12 字符"
+      },
+      "response": "number",
+      "errorCodes": [400]
+    },
+    {
+      "id": "K-24",
+      "method": "PATCH",
+      "path": "/conversations/{id}",
+      "auth": "bearer",
+      "description": "更新会话标题、置顶、标签、归档状态与默认路由模式",
+      "request": {
+        "id": "path, 会话 ID",
+        "title": "string(1-200)，可选",
+        "pinned": "boolean，可选",
+        "tags": "string[]，可选，最多 5 个，单个不超过 12 字符",
+        "archived": "boolean，可选",
+        "defaultMode": "string，可选，auto|fast|deep，非法值返回 400"
+      },
+      "response": "{ id, title, pinned, tags, archived, messageCount, lastMessageAt, defaultMode, kbIds, summary, createdAt, updatedAt }",
+      "errorCodes": [20004, 20005, 400]
+    },
+    {
+      "id": "K-25",
+      "method": "GET",
+      "path": "/conversations",
+      "auth": "bearer",
+      "description": "会话列表，支持标题搜索、服务端排序、标签过滤与归档视图切换",
+      "request": {
+        "keyword": "query, 标题前缀，可选",
+        "sort": "query, recent|created|messages，缺省 recent；messages 按消息数倒序",
+        "tag": "query, 标签名，精确匹配会话 tags 中的一项，可选",
+        "pinned": "query, true 仅返回置顶会话，可选",
+        "archived": "query, true 仅返回归档会话，缺省返回未归档会话",
+        "cursor": "query, 键集游标",
+        "limit": "query, 1-50，缺省 20"
+      },
+      "response": "{ items: [{ id, title, pinned, tags, archived, messageCount, lastMessageAt, defaultMode, kbIds, summary, createdAt, updatedAt }], nextCursor, hasMore }",
+      "errorCodes": [400]
+    },
+    {
+      "id": "K-26",
+      "method": "GET",
+      "path": "/chunks/{chunkId}",
+      "auth": "bearer",
+      "description": "切片详情，供对话引用角标定位原文：返回切片正文、页码、标题路径，以及父块与前后同级切片",
+      "request": {
+        "chunkId": "path, 切片 ID"
+      },
+      "response": "{ chunkId, docId, docName, kbId, kbName, level, seq, content, tokenCount, pageStart, pageEnd, headingPath, enabled, parent, previous, next }",
+      "errorCodes": [30008]
+    },
+    {
+      "id": "L-01",
+      "method": "GET",
+      "path": "/announcements/unread-count",
+      "auth": "bearer",
+      "description": "当前用户未读的有效公告数量，用于顶部公告条未读提示",
+      "request": {},
+      "response": "number",
+      "errorCodes": []
+    },
+    {
+      "id": "L-02",
+      "method": "POST",
+      "path": "/announcements/{id}/read",
+      "auth": "bearer",
+      "description": "标记单条公告已读，重复标记幂等",
+      "request": {
+        "id": "path, 公告 ID"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [80010]
+    },
+    {
+      "id": "L-03",
+      "method": "POST",
+      "path": "/announcements/read-all",
+      "auth": "bearer",
+      "description": "标记全部有效公告已读，返回本次新增的已读条数",
+      "request": {},
+      "response": "number",
+      "errorCodes": []
+    },
+    {
+      "id": "L-04",
+      "method": "GET",
+      "path": "/admin/announcements/{id}/read-stats",
+      "auth": "bearer+admin",
+      "description": "公告阅读统计：已读人数与当前有效用户数",
+      "request": {
+        "id": "path, 公告 ID"
+      },
+      "response": "{ announcementId, readCount, totalUsers }",
+      "errorCodes": [80010]
+    },
+    {
+      "id": "L-05",
+      "method": "GET",
+      "path": "/admin/system/self-check",
+      "auth": "bearer+admin",
+      "description": "系统自检：数据库与 Redis 连通性、JVM 堆内存与线程指标，任一组件异常时 status=degraded",
+      "request": {},
+      "response": "{ status, version, checkedAt, uptimeSeconds, database: { name, ok, latencyMs, message }, redis: { name, ok, latencyMs, message }, jvm: { heapUsedMb, heapMaxMb, processors, threadCount, javaVersion } }",
+      "errorCodes": []
+    },
+    {
+      "id": "M-01",
+      "method": "GET",
+      "path": "/conversations/{id}/shares",
+      "auth": "bearer",
+      "description": "列出会话的全部分享记录，含已撤销与已过期，按创建时间倒序",
+      "request": {
+        "id": "path, 会话 ID"
+      },
+      "response": "[{ id, conversationId, token, url, title, expiresAt, revoked, active, viewCount, createdAt }]",
+      "errorCodes": [20004]
+    },
+    {
+      "id": "M-02",
+      "method": "POST",
+      "path": "/conversations/{id}/shares",
+      "auth": "bearer",
+      "description": "创建匿名只读分享链接，同一会话最多 10 条有效分享",
+      "request": {
+        "id": "path, 会话 ID",
+        "expiresInDays": "body, 0-365，0 或省略表示永久",
+        "title": "body, 可选，缺省使用会话标题"
+      },
+      "response": "{ id, conversationId, token, url, title, expiresAt, revoked, active, viewCount, createdAt }",
+      "errorCodes": [20004, 20005, 20017, 400]
+    },
+    {
+      "id": "M-03",
+      "method": "POST",
+      "path": "/conversation-shares/{shareId}/revoke",
+      "auth": "bearer",
+      "description": "撤销分享链接，重复撤销幂等",
+      "request": {
+        "shareId": "path, 分享 ID"
+      },
+      "response": "{ id, conversationId, token, url, title, expiresAt, revoked, active, viewCount, createdAt }",
+      "errorCodes": [20016]
+    },
+    {
+      "id": "M-04",
+      "method": "GET",
+      "path": "/shared/{token}",
+      "auth": "public",
+      "description": "匿名只读访问分享内容，仅返回标题、消息正文与引用，并累加访问次数",
+      "request": {
+        "token": "path, 分享令牌"
+      },
+      "response": "{ title, conversationId, createdAt, messageCount, viewCount, messages: [{ id, role, content, createdAt, citations }] }",
+      "errorCodes": [20016]
+    },
+    {
+      "id": "M-05",
+      "method": "GET",
+      "path": "/admin/system/self-check/history",
+      "auth": "bearer+admin",
+      "description": "系统自检历史，最多返回 50 条，含阈值告警标记与原因",
+      "request": {
+        "limit": "query, 1-50，缺省 20"
+      },
+      "response": "[{ id, status, databaseOk, databaseLatencyMs, redisOk, redisLatencyMs, heapUsedMb, heapMaxMb, threadCount, alert, alertReason, checkedAt }]",
+      "errorCodes": []
+    },
+    {
+      "id": "N-21",
+      "method": "GET",
+      "path": "/conversations/{id}/shares/{shareId}/stats",
+      "auth": "bearer",
+      "description": "分享访问统计：累计访问、独立访客、今日访问、按日趋势与 Top 5 来源；趋势窗口最多 30 天且缺失日期补 0",
+      "request": {
+        "id": "path, 会话 ID",
+        "shareId": "path, 分享 ID",
+        "days": "query, 1-30，缺省 7"
+      },
+      "response": "{ shareId, totalViews, uniqueVisitors, todayViews, lastViewedAt, days: [{ date, views, visitors }], sources: [{ source, views, ratio }] }",
+      "errorCodes": [20004, 20016]
+    },
+    {
+      "id": "N-22",
+      "method": "GET",
+      "path": "/admin/system/alert-settings",
+      "auth": "bearer+admin",
+      "description": "查询告警全局开关与静默时段，含当前是否处于静默时段的判定结果",
+      "request": {},
+      "response": "{ enabled, webhookUrl, quietStart, quietEnd, quietActive, updatedAt }",
+      "errorCodes": []
+    },
+    {
+      "id": "N-23",
+      "method": "PUT",
+      "path": "/admin/system/alert-settings",
+      "auth": "bearer+admin",
+      "description": "更新告警全局开关与静默时段；静默时段需成对填写且为 HH:mm，Webhook 已改为多通道管理，此处地址字段仅作兼容保留",
+      "request": {
+        "enabled": "boolean，外部告警总开关",
+        "webhookUrl": "string(<=500)，可选（兼容保留），需以 http:// 或 https:// 开头",
+        "quietStart": "string(HH:mm)，可选，与 quietEnd 成对出现",
+        "quietEnd": "string(HH:mm)，可选，支持跨天静默"
+      },
+      "response": "{ enabled, webhookUrl, quietStart, quietEnd, quietActive, updatedAt }",
+      "errorCodes": [400]
+    },
+    {
+      "id": "N-24",
+      "method": "POST",
+      "path": "/admin/system/alert-settings/test",
+      "auth": "bearer+admin",
+      "description": "向全部启用通道发送测试消息，返回是否全部返回 2xx；没有任何启用通道时拒绝",
+      "request": {},
+      "response": "boolean",
+      "errorCodes": [400]
+    },
+    {
+      "id": "N-25",
+      "method": "GET",
+      "path": "/conversations/{id}/shares/{shareId}/views",
+      "auth": "bearer",
+      "description": "分享访问明细分页，按访问时间倒序，返回时间、IP、UA 与来源页，可按来源域名过滤",
+      "request": {
+        "id": "path, 会话 ID",
+        "shareId": "path, 分享 ID",
+        "source": "query, 来源域名，可选；等于「直接访问」时仅匹配空 referer",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-50，缺省 20"
+      },
+      "response": "{ items: [{ id, ip, userAgent, referer, viewedAt }], total, page, size }",
+      "errorCodes": [20004, 20016]
+    },
+    {
+      "id": "N-26",
+      "method": "GET",
+      "path": "/admin/system/alert-channels",
+      "auth": "bearer+admin",
+      "description": "告警通道列表，按创建时间倒序，含关键字过滤与通道级静默配置",
+      "request": {},
+      "response": "[{ id, name, webhookUrl, minLevel, keyword, quietStart, quietEnd, enabled, lastSentAt, lastStatus, createdAt, updatedAt }]",
+      "errorCodes": []
+    },
+    {
+      "id": "N-27",
+      "method": "POST",
+      "path": "/admin/system/alert-channels",
+      "auth": "bearer+admin",
+      "description": "新增告警通道：名称必填且 <=64 字符，地址需 http/https 且 <=500 字符，接收级别为 info/warning/error，可配关键字过滤与通道级静默时段，最多 10 个",
+      "request": {
+        "name": "string，必填",
+        "webhookUrl": "string，必填，需以 http:// 或 https:// 开头",
+        "minLevel": "string，info / warning / error，缺省 warning",
+        "keyword": "string(<=200)，可选，逗号分隔，命中告警原因任一关键字才发送",
+        "quietStart": "string(HH:mm)，可选，需与 quietEnd 成对",
+        "quietEnd": "string(HH:mm)，可选，支持跨天",
+        "enabled": "boolean，缺省 true"
+      },
+      "response": "{ id, name, webhookUrl, minLevel, keyword, quietStart, quietEnd, enabled, lastSentAt, lastStatus, createdAt, updatedAt }",
+      "errorCodes": [400]
+    },
+    {
+      "id": "N-28",
+      "method": "PUT",
+      "path": "/admin/system/alert-channels/{id}",
+      "auth": "bearer+admin",
+      "description": "更新告警通道，请求体与新增一致；静默时段需成对填写；不存在返回 80011",
+      "request": {
+        "name": "string，必填",
+        "webhookUrl": "string，必填，需以 http:// 或 https:// 开头",
+        "minLevel": "string，info / warning / error",
+        "keyword": "string(<=200)，可选",
+        "quietStart": "string(HH:mm)，可选",
+        "quietEnd": "string(HH:mm)，可选",
+        "enabled": "boolean"
+      },
+      "response": "{ id, name, webhookUrl, minLevel, keyword, quietStart, quietEnd, enabled, lastSentAt, lastStatus, createdAt, updatedAt }",
+      "errorCodes": [400, 80011]
+    },
+    {
+      "id": "N-29",
+      "method": "DELETE",
+      "path": "/admin/system/alert-channels/{id}",
+      "auth": "bearer+admin",
+      "description": "删除告警通道；不存在返回 80011",
+      "request": {},
+      "response": "boolean",
+      "errorCodes": [80011]
+    },
+    {
+      "id": "N-30",
+      "method": "POST",
+      "path": "/admin/system/alert-channels/{id}/test",
+      "auth": "bearer+admin",
+      "description": "向指定通道发送测试消息，忽略全局开关与级别过滤；不存在返回 80011",
+      "request": {},
+      "response": "boolean",
+      "errorCodes": [80011]
+    },
+    {
+      "id": "P-01",
+      "method": "GET",
+      "path": "/conversations/{id}/shares/{shareId}/stats/sources",
+      "auth": "bearer",
+      "description": "分享访问来源趋势：按来源域名归并近 N 天每日访问量，最多返回 10 个来源（按总量倒序），缺失日期补 0",
+      "request": {
+        "id": "path, 会话 ID",
+        "shareId": "path, 分享 ID",
+        "days": "query, 1-30，缺省 7"
+      },
+      "response": "{ shareId, days, sources: [{ source, total, days: [{ date, views }] }] }",
+      "errorCodes": [20004, 20016]
+    },
+    {
+      "id": "T-13",
+      "method": "GET",
+      "path": "/tool-call-logs/export",
+      "auth": "bearer+admin",
+      "description": "按当前筛选导出调用审计 CSV，忽略分页，最多 5000 行",
+      "request": {
+        "userId": "query, 调用人 ID，可选",
+        "toolName": "query, 工具名，可选",
+        "status": "query, success/failed/timeout/cancelled，可选",
+        "from": "query, 起始时间（epoch 毫秒），可选",
+        "to": "query, 结束时间（epoch 毫秒），可选"
+      },
+      "response": "text/csv;charset=UTF-8（带 BOM），Content-Disposition: attachment; filename=\"tool-call-logs.csv\"；列为 时间,工具,调用人,状态,耗时(ms),入参摘要,链路",
+      "errorCodes": []
+    },
+    {
+      "id": "E-20",
+      "method": "POST",
+      "path": "/eval/runs/estimate",
+      "auth": "bearer+admin",
+      "description": "发起评测前预估用例数、调用次数与 token 消耗，配置归一化规则与发起评测一致",
+      "request": {
+        "datasetId": "string，必填",
+        "config": "EvalRunConfig，同 POST /eval/runs"
+      },
+      "response": "{ caseCount, estimatedCalls, estimatedTokens, maxTokens }",
+      "errorCodes": [400, 60002, 60007]
+    },
+    {
+      "id": "AD-02b",
+      "method": "POST",
+      "path": "/admin/users/{id}/reset-password",
+      "auth": "bearer+admin",
+      "description": "管理员重置指定用户密码；校验与注册一致的密码策略，成功后吊销该用户全部 Refresh Token 并写入重置通知与审计日志",
+      "request": {
+        "id": "path, 用户 ID",
+        "newPassword": "string(8-64，需含字母与数字)"
+      },
+      "response": "Result<Void>",
+      "errorCodes": [10005, 10007, 400]
+    },
+    {
+      "id": "A-01",
+      "method": "POST",
+      "path": "/auth/login",
+      "auth": "public",
+      "description": "账号密码登录，支持用户名或邮箱；失败累计触发账号锁定，成功返回 Access/Refresh Token 与当前用户信息",
+      "request": {
+        "account": "string(<=128，用户名或邮箱)",
+        "password": "string(8-64)",
+        "rememberMe": "boolean，可选，延长 Refresh Token 有效期"
+      },
+      "response": "Result<{ accessToken, refreshToken, expiresIn, user: UserVO }>",
+      "errorCodes": [10001, 10003, 10005, 400]
+    },
+    {
+      "id": "A-02",
+      "method": "POST",
+      "path": "/auth/refresh",
+      "auth": "public",
+      "description": "使用 Refresh Token 轮换新的令牌对，旧 Refresh Token 立即失效；前端仅允许单飞刷新",
+      "request": {
+        "refreshToken": "string，必填"
+      },
+      "response": "Result<{ accessToken, refreshToken, expiresIn }>",
+      "errorCodes": [10006, 10014, 10016, 10002]
+    },
+    {
+      "id": "A-03",
+      "method": "POST",
+      "path": "/auth/logout",
+      "auth": "bearer",
+      "description": "登出并将当前 Access Token 加入黑名单；可选携带 refreshToken 一并吊销",
+      "request": {
+        "refreshToken": "body, string，可选"
+      },
+      "response": "204 No Content",
+      "errorCodes": [10002]
+    },
+    {
+      "id": "A-04",
+      "method": "POST",
+      "path": "/auth/register",
+      "auth": "public",
+      "description": "自助注册；用户名 3-32 位字母数字下划线，邮箱唯一，密码 8-64 位并校验强度；注册开关关闭时拒绝",
+      "request": {
+        "username": "string(3-32，字母数字下划线)",
+        "email": "string(<=128，邮箱)",
+        "password": "string(8-64)",
+        "nickname": "string(<=64)"
+      },
+      "response": "201 Result<UserVO>",
+      "errorCodes": [10007, 10008, 10011, 400]
+    },
+    {
+      "id": "A-05",
+      "method": "GET",
+      "path": "/auth/me",
+      "auth": "bearer",
+      "description": "返回当前登录用户信息与偏好字段，供前端刷新登录态",
+      "request": {},
+      "response": "Result<UserVO>",
+      "errorCodes": [10002]
+    },
+    {
+      "id": "A-06",
+      "method": "PATCH",
+      "path": "/users/me",
+      "auth": "bearer",
+      "description": "修改当前用户昵称与头像地址，字段为 null 表示不修改",
+      "request": {
+        "nickname": "string(<=64)，可选",
+        "avatarUrl": "string(<=512)，可选"
+      },
+      "response": "Result<UserVO>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "A-07",
+      "method": "PUT",
+      "path": "/users/me/password",
+      "auth": "bearer",
+      "description": "修改密码；校验原密码与新密码强度，成功后吊销该用户全部 Refresh Token",
+      "request": {
+        "oldPassword": "string(<=64)",
+        "newPassword": "string(8-64)"
+      },
+      "response": "204 No Content",
+      "errorCodes": [10008, 10012, 400]
+    },
+    {
+      "id": "A-08",
+      "method": "GET",
+      "path": "/users/me/preferences",
+      "auth": "bearer",
+      "description": "读取当前用户偏好：记忆开关、主题、默认模式与默认知识库",
+      "request": {},
+      "response": "Result<{ memoryEnabled, theme, defaultMode, defaultKbIds }>",
+      "errorCodes": [10002]
+    },
+    {
+      "id": "A-09",
+      "method": "PUT",
+      "path": "/users/me/preferences",
+      "auth": "bearer",
+      "description": "更新当前用户偏好；主题与默认模式做枚举校验，默认知识库最多 3 个",
+      "request": {
+        "memoryEnabled": "boolean，可选",
+        "theme": "light|dark|system，可选",
+        "defaultMode": "auto|fast|deep，可选",
+        "defaultKbIds": "string[]，最多 3 个，可选"
+      },
+      "response": "Result<{ memoryEnabled, theme, defaultMode, defaultKbIds }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "C-02",
+      "method": "POST",
+      "path": "/conversations",
+      "auth": "bearer",
+      "description": "新建会话，可指定标题、默认模式与绑定的知识库",
+      "request": {
+        "title": "string(<=100)，可选，缺省自动生成",
+        "defaultMode": "auto|fast|deep，可选",
+        "kbIds": "string[]，最多 3 个，可选"
+      },
+      "response": "201 Result<ConversationVO>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "C-03",
+      "method": "GET",
+      "path": "/conversations/{id}",
+      "auth": "bearer",
+      "description": "查询会话详情，含标题、模式、绑定知识库、置顶与归档状态",
+      "request": {
+        "id": "path, 会话 ID"
+      },
+      "response": "Result<ConversationVO>",
+      "errorCodes": [20004]
+    },
+    {
+      "id": "C-05",
+      "method": "DELETE",
+      "path": "/conversations/{id}",
+      "auth": "bearer",
+      "description": "删除会话（逻辑删除），仅会话所有者可操作",
+      "request": {
+        "id": "path, 会话 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [20004]
+    },
+    {
+      "id": "C-06",
+      "method": "GET",
+      "path": "/conversations/{id}/messages",
+      "auth": "bearer",
+      "description": "按游标倒序分页查询会话历史消息，含引用、工具调用与版本信息",
+      "request": {
+        "id": "path, 会话 ID",
+        "cursor": "query, 游标，可选",
+        "limit": "query, 1-50，缺省 20"
+      },
+      "response": "PageResponse<MessageVO>",
+      "errorCodes": [20004, 400]
+    },
+    {
+      "id": "C-07",
+      "method": "POST",
+      "path": "/conversations/{id}/messages/stream",
+      "auth": "bearer",
+      "description": "发送消息并以 SSE 流式返回；同步完成鉴权、参数校验、配额与并发校验后输出 start→route→token*→usage→done，事件契约见 05 §11",
+      "request": {
+        "id": "path, 会话 ID",
+        "X-Request-Id": "header, 必填，幂等键，8-64 位字母数字下划线短横线",
+        "content": "string(1-4000)",
+        "kbIds": "string[]，最多 3 个，可选；缺省沿用会话最近范围",
+        "mode": "auto|fast|deep，可选",
+        "attachments": "string[]，最多 5 个，需为 ready 状态的附件文档",
+        "regenerateFromMessageId": "不允许传入，重新生成请用 C-09"
+      },
+      "response": "text/event-stream",
+      "errorCodes": [20004, 20005, 20010, 30018, 80001, 80002, 80003, 90001, 400]
+    },
+    {
+      "id": "C-08",
+      "method": "POST",
+      "path": "/messages/{id}/stop",
+      "auth": "bearer",
+      "description": "停止正在生成的消息，保留已生成内容并落库为 interrupted，不继续计费",
+      "request": {
+        "id": "path, 消息 ID"
+      },
+      "response": "Result<StopVO>",
+      "errorCodes": [20013, 20007]
+    },
+    {
+      "id": "C-09",
+      "method": "POST",
+      "path": "/messages/{id}/regenerate/stream",
+      "auth": "bearer",
+      "description": "基于用户消息重新生成回答，产生新版本并以 SSE 流式返回",
+      "request": {
+        "id": "path, 消息 ID",
+        "X-Request-Id": "header, 必填，幂等键",
+        "mode": "auto|fast|deep，可选，缺省沿用原消息模式"
+      },
+      "response": "text/event-stream",
+      "errorCodes": [20013, 20007, 80002, 90001, 400]
+    },
+    {
+      "id": "C-10",
+      "method": "GET",
+      "path": "/messages/{id}/versions",
+      "auth": "bearer",
+      "description": "列出消息的全部版本（重新生成产生），供前端版本切换",
+      "request": {
+        "id": "path, 消息 ID"
+      },
+      "response": "Result<{ items: [MessageVersionVO] }>",
+      "errorCodes": [20013]
+    },
+    {
+      "id": "C-11",
+      "method": "PUT",
+      "path": "/messages/{id}/version",
+      "auth": "bearer",
+      "description": "切换消息当前展示的版本，切换后返回消息详情",
+      "request": {
+        "id": "path, 消息 ID",
+        "versionId": "string，必填"
+      },
+      "response": "Result<MessageVO>",
+      "errorCodes": [20008, 20007, 400]
+    },
+    {
+      "id": "C-12",
+      "method": "PATCH",
+      "path": "/messages/{id}/feedback",
+      "auth": "bearer",
+      "description": "对助手消息点赞/点踩并记录原因，作用于当前版本",
+      "request": {
+        "id": "path, 消息 ID",
+        "rating": "-1|0|1，必填",
+        "reason": "string(<=500)，可选"
+      },
+      "response": "Result<{ messageId, versionId, rating }>",
+      "errorCodes": [20013, 400]
+    },
+    {
+      "id": "C-13",
+      "method": "POST",
+      "path": "/attachments",
+      "auth": "bearer",
+      "description": "上传对话附件（multipart/form-data）；校验类型与大小后写入对象存储并创建临时文档，ready 后可在发送消息时引用，24 小时过期",
+      "request": {
+        "file": "multipart/form-data，单文件，大小受 agenthub.attachment.max-upload-mb 限制"
+      },
+      "response": "Result<{ docId, kbId, name, status, expiresAt }>",
+      "errorCodes": [20010, 400]
+    },
+    {
+      "id": "K-01",
+      "method": "GET",
+      "path": "/knowledge-bases",
+      "auth": "bearer",
+      "description": "知识库列表，支持可见性与关键词过滤，按更新时间倒序分页",
+      "request": {
+        "visibility": "query, private|public，可选",
+        "keyword": "query, 名称关键词，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-50，缺省 20"
+      },
+      "response": "Result<PageResult<KbVO>>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "K-02",
+      "method": "POST",
+      "path": "/knowledge-bases",
+      "auth": "bearer",
+      "description": "创建知识库，名称在本人范围内唯一，单用户知识库数量受配额限制",
+      "request": {
+        "name": "string(1-100)",
+        "description": "string(<=500)，可选",
+        "visibility": "private|public，可选，缺省 private"
+      },
+      "response": "201 Result<KbVO>",
+      "errorCodes": [30009, 30020, 400]
+    },
+    {
+      "id": "K-03",
+      "method": "GET",
+      "path": "/knowledge-bases/{id}",
+      "auth": "bearer",
+      "description": "知识库详情，私有库仅所有者可读，公开库全站可读",
+      "request": {
+        "id": "path, 知识库 ID"
+      },
+      "response": "Result<KbVO>",
+      "errorCodes": [30006]
+    },
+    {
+      "id": "K-04",
+      "method": "PATCH",
+      "path": "/knowledge-bases/{id}",
+      "auth": "bearer",
+      "description": "修改知识库名称、描述与可见性；仅所有者或管理员可操作，调整可见性仅管理员可执行",
+      "request": {
+        "id": "path, 知识库 ID",
+        "name": "string(1-100)，可选",
+        "description": "string(<=500)，可选",
+        "visibility": "private|public，可选"
+      },
+      "response": "Result<KbVO>",
+      "errorCodes": [30006, 10004, 30020, 400]
+    },
+    {
+      "id": "K-05",
+      "method": "DELETE",
+      "path": "/knowledge-bases/{id}",
+      "auth": "bearer",
+      "description": "删除知识库并级联清理文档、切片与向量索引；仅所有者或管理员可操作",
+      "request": {
+        "id": "path, 知识库 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [30006, 10004]
+    },
+    {
+      "id": "K-06",
+      "method": "GET",
+      "path": "/knowledge-bases/{id}/documents",
+      "auth": "bearer",
+      "description": "知识库内文档列表，支持入库状态与文件名过滤",
+      "request": {
+        "id": "path, 知识库 ID",
+        "status": "query, pending|parsing|indexing|ready|failed，可选",
+        "keyword": "query, 文件名关键词，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<DocumentVO>>",
+      "errorCodes": [30006, 400]
+    },
+    {
+      "id": "K-07",
+      "method": "POST",
+      "path": "/knowledge-bases/{id}/documents",
+      "auth": "bearer",
+      "description": "批量上传文档（multipart/form-data，字段名 files），逐文件校验类型、大小与重复，部分失败不影响其他文件；仅所有者或管理员可操作",
+      "request": {
+        "id": "path, 知识库 ID",
+        "files": "multipart/form-data，多文件，单次最多受配额限制，总大小受上限限制"
+      },
+      "response": "Result<{ items: [{ fileName, docId, status, duplicate, errorCode, errorMessage }], accepted, rejected }>",
+      "errorCodes": [30006, 10004, 30001, 30002, 30010, 400]
+    },
+    {
+      "id": "K-08",
+      "method": "GET",
+      "path": "/documents/{id}",
+      "auth": "bearer",
+      "description": "文档详情，含解析状态、错误信息、页数与切片数",
+      "request": {
+        "id": "path, 文档 ID"
+      },
+      "response": "Result<DocumentVO>",
+      "errorCodes": [30005]
+    },
+    {
+      "id": "K-09",
+      "method": "GET",
+      "path": "/documents/{id}/download",
+      "auth": "bearer",
+      "description": "下载文档原件，响应携带原始文件名与 MIME",
+      "request": {
+        "id": "path, 文档 ID"
+      },
+      "response": "application/octet-stream，Content-Disposition: attachment",
+      "errorCodes": [30005]
+    },
+    {
+      "id": "K-10",
+      "method": "DELETE",
+      "path": "/documents/{id}",
+      "auth": "bearer",
+      "description": "删除文档并清理切片与向量；仅所有者或管理员可操作",
+      "request": {
+        "id": "path, 文档 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [30005, 10004]
+    },
+    {
+      "id": "K-11",
+      "method": "POST",
+      "path": "/documents/{id}/retry",
+      "auth": "bearer",
+      "description": "对失败文档重新发起入库，仅 failed 状态可重试，重试次数受上限限制",
+      "request": {
+        "id": "path, 文档 ID"
+      },
+      "response": "Result<{ docId, taskId, status }>",
+      "errorCodes": [30005, 30007, 30029]
+    },
+    {
+      "id": "K-12",
+      "method": "GET",
+      "path": "/documents/{id}/chunks",
+      "auth": "bearer",
+      "description": "切片预览，可按层级与启停状态过滤，level 仅支持 0 或 1",
+      "request": {
+        "id": "path, 文档 ID",
+        "level": "query, 0|1，可选",
+        "enabled": "query, boolean，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 50"
+      },
+      "response": "Result<PageResult<ChunkVO>>",
+      "errorCodes": [30005, 400]
+    },
+    {
+      "id": "K-13",
+      "method": "PATCH",
+      "path": "/chunks/{chunkId}",
+      "auth": "bearer",
+      "description": "启用或禁用切片，禁用后不参与召回；仅所有者或管理员可操作",
+      "request": {
+        "chunkId": "path, 切片 ID",
+        "enabled": "boolean，必填"
+      },
+      "response": "Result<ChunkVO>",
+      "errorCodes": [30008, 10004, 400]
+    },
+    {
+      "id": "K-14",
+      "method": "POST",
+      "path": "/knowledge-bases/{id}/rebuild",
+      "auth": "bearer",
+      "description": "重建知识库索引，可覆盖子块目标长度与重叠；新参数只影响新版本，不修改历史切片；仅所有者或管理员可操作",
+      "request": {
+        "id": "path, 知识库 ID",
+        "chunkOptions": "可选 { childTarget: 100-1000, childOverlap: 0-200 }",
+        "embeddingModel": "string，可选，缺省沿用当前模型"
+      },
+      "response": "Result<{ indexVersion, status, taskCount }>",
+      "errorCodes": [30006, 10004, 30019, 400]
+    },
+    {
+      "id": "K-15",
+      "method": "POST",
+      "path": "/knowledge-bases/{id}/retrieval-debug",
+      "auth": "bearer",
+      "description": "召回调试，返回改写查询、稠密/稀疏召回、融合与重排结果及各阶段耗时；空查询返回 30028，topK 越界返回 30026",
+      "request": {
+        "id": "path, 知识库 ID",
+        "query": "string(1-500)，必填",
+        "topK": "int，可选，受上限约束",
+        "kbIds": "string[]，可选，缺省仅当前知识库"
+      },
+      "response": "Result<{ rewritten, dense, sparse, fused, reranked, timings, degraded }>",
+      "errorCodes": [30006, 30026, 30028, 80006]
+    },
+    {
+      "id": "T-01",
+      "method": "GET",
+      "path": "/mcp/servers",
+      "auth": "bearer",
+      "description": "MCP 服务列表；普通用户仅返回启用的健康服务摘要，敏感字段不返回，管理员返回完整配置",
+      "request": {},
+      "response": "Result<{ items: [McpServerVO] }>",
+      "errorCodes": []
+    },
+    {
+      "id": "T-02",
+      "method": "POST",
+      "path": "/mcp/servers",
+      "auth": "bearer+admin",
+      "description": "注册 MCP 服务，stdio 必须提供 command，http 必须提供 url，slug 全局唯一且需匹配命名规则；仅管理员可操作",
+      "request": {
+        "name": "string(1-64)",
+        "slug": "string，匹配 ^[a-z][a-z0-9_]{1,31}$",
+        "transport": "stdio|http",
+        "command": "string(<=255)，transport=stdio 时必填",
+        "args": "string[]，可选",
+        "env": "object<string,string>，可选",
+        "url": "string(<=512)，transport=http 时必填",
+        "headers": "object<string,string>，可选",
+        "timeoutMs": "int，可选",
+        "enabled": "boolean，可选，缺省 true"
+      },
+      "response": "201 Result<McpServerVO>",
+      "errorCodes": [40009, 40003, 400]
+    },
+    {
+      "id": "T-03",
+      "method": "GET",
+      "path": "/mcp/servers/{id}",
+      "auth": "bearer+admin",
+      "description": "MCP 服务详情，含完整配置与同步到的工具清单；仅管理员可读",
+      "request": {
+        "id": "path, 服务 ID"
+      },
+      "response": "Result<McpServerVO>",
+      "errorCodes": [404]
+    },
+    {
+      "id": "T-04",
+      "method": "PATCH",
+      "path": "/mcp/servers/{id}",
+      "auth": "bearer+admin",
+      "description": "修改 MCP 服务配置；env/headers 传空对象表示清空、不传表示不变，值为 **** 的键保留原值",
+      "request": {
+        "id": "path, 服务 ID",
+        "name": "string(<=64)，可选",
+        "slug": "string，可选",
+        "transport": "stdio|http，可选",
+        "command": "string(<=255)，可选",
+        "args": "string[]，可选",
+        "env": "object<string,string>，可选",
+        "url": "string(<=512)，可选",
+        "headers": "object<string,string>，可选",
+        "timeoutMs": "int，可选",
+        "enabled": "boolean，可选"
+      },
+      "response": "Result<McpServerVO>",
+      "errorCodes": [404, 40009, 40003, 400]
+    },
+    {
+      "id": "T-05",
+      "method": "DELETE",
+      "path": "/mcp/servers/{id}",
+      "auth": "bearer+admin",
+      "description": "删除 MCP 服务并清理其工具缓存与授权记录；仅管理员可操作",
+      "request": {
+        "id": "path, 服务 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [404]
+    },
+    {
+      "id": "T-06",
+      "method": "POST",
+      "path": "/mcp/servers/{id}/test",
+      "auth": "bearer+admin",
+      "description": "测试 MCP 服务连通性，返回可达性、耗时、探测到的工具清单与失败错误码",
+      "request": {
+        "id": "path, 服务 ID"
+      },
+      "response": "Result<{ reachable, latencyMs, tools, errorCode }>",
+      "errorCodes": [404]
+    },
+    {
+      "id": "T-07",
+      "method": "POST",
+      "path": "/mcp/servers/{id}/sync",
+      "auth": "bearer+admin",
+      "description": "同步 MCP 服务工具清单，覆盖本地工具缓存并返回同步结果与时间戳",
+      "request": {
+        "id": "path, 服务 ID"
+      },
+      "response": "Result<{ tools, syncedAt }>",
+      "errorCodes": [404, 40005]
+    },
+    {
+      "id": "T-08",
+      "method": "GET",
+      "path": "/tools",
+      "auth": "bearer",
+      "description": "工具市场，聚合全部启用服务下的工具，附带当前用户授权状态与健康状态",
+      "request": {},
+      "response": "Result<{ items: [{ name, serverId, serverName, description, parameters, authorized, healthStatus }] }>",
+      "errorCodes": []
+    },
+    {
+      "id": "T-09",
+      "method": "POST",
+      "path": "/tools/{toolName}/test",
+      "auth": "bearer+admin",
+      "description": "试用工具，按工具参数定义校验入参后执行一次调用，返回状态、耗时、是否截断与结果摘要",
+      "request": {
+        "toolName": "path, 工具名",
+        "arguments": "object，可选，工具入参"
+      },
+      "response": "Result<{ tool, status, durationMs, truncated, result }>",
+      "errorCodes": [40006, 40002, 40005, 40004]
+    },
+    {
+      "id": "T-10",
+      "method": "GET",
+      "path": "/tool-call-logs",
+      "auth": "bearer+admin",
+      "description": "工具调用审计，支持用户、工具、状态与时间范围过滤，仅管理员可见全量",
+      "request": {
+        "userId": "query, 可选",
+        "toolName": "query, 可选",
+        "status": "query, success|failed|timeout，可选",
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<ToolCallLogVO>>",
+      "errorCodes": [10004, 400]
+    },
+    {
+      "id": "T-11",
+      "method": "GET",
+      "path": "/tool-permissions",
+      "auth": "bearer+admin",
+      "description": "查询某角色或用户在指定服务下的工具授权明细，仅管理员可读",
+      "request": {
+        "subjectType": "query, role|user，必填",
+        "subjectId": "query, 角色标识或用户 ID，必填"
+      },
+      "response": "Result<{ items: [{ serverId, serverName, toolName, allowed }] }>",
+      "errorCodes": [10004, 400]
+    },
+    {
+      "id": "T-12",
+      "method": "PUT",
+      "path": "/tool-permissions",
+      "auth": "bearer+admin",
+      "description": "整体替换某主体在某批服务下的工具授权，toolName 为 * 表示服务下全部工具，返回实际写入条数",
+      "request": {
+        "subjectType": "role|user，必填",
+        "subjectId": "string(<=26)，必填",
+        "items": "[{ serverId: string(<=26), toolName: string(<=64) 可选，allowed: boolean }]，必填"
+      },
+      "response": "Result<{ updated }>",
+      "errorCodes": [10004, 400, 404]
+    },
+    {
+      "id": "T-14",
+      "method": "GET",
+      "path": "/mcp/market/templates",
+      "auth": "bearer",
+      "description": "MCP 市场模板列表，支持关键词与分类过滤；管理员可见下架模板，普通用户仅见上架模板，附带当前用户安装与评分状态",
+      "request": {
+        "keyword": "query, 可选，匹配名称/slug/简介",
+        "category": "query, 可选"
+      },
+      "response": "Result<{ items: [McpTemplateVO] }>",
+      "errorCodes": []
+    },
+    {
+      "id": "T-15",
+      "method": "GET",
+      "path": "/mcp/market/templates/{id}",
+      "auth": "bearer",
+      "description": "MCP 市场模板详情，包含默认安装配置、安装参数定义与版本历史",
+      "request": {
+        "id": "path, 模板 ID"
+      },
+      "response": "Result<McpTemplateDetailVO>",
+      "errorCodes": [40010]
+    },
+    {
+      "id": "T-16",
+      "method": "POST",
+      "path": "/mcp/market/templates",
+      "auth": "bearer+admin",
+      "description": "新增市场模板并写入首个版本记录，slug 全局唯一且需匹配命名规则；仅管理员可操作",
+      "request": {
+        "name": "string(1-64)",
+        "slug": "string，匹配 ^[a-z][a-z0-9_]{1,31}$",
+        "summary": "string(<=255)，可选",
+        "description": "string(<=2048)，可选",
+        "category": "string(<=32)，可选，缺省 general",
+        "transport": "stdio|http",
+        "command": "string(<=255)，transport=stdio 时必填",
+        "args": "string[]，可选",
+        "url": "string(<=512)，transport=http 时必填",
+        "params": "[{ key, label, required, secret, target: env|header, defaultValue }]，可选",
+        "timeoutMs": "int，可选",
+        "version": "string(<=20)，必填",
+        "changelog": "string(<=255)，可选",
+        "enabled": "boolean，可选，缺省 true"
+      },
+      "response": "201 Result<McpTemplateDetailVO>",
+      "errorCodes": [10004, 40009, 40003, 400]
+    },
+    {
+      "id": "T-17",
+      "method": "PATCH",
+      "path": "/mcp/market/templates/{id}",
+      "auth": "bearer+admin",
+      "description": "更新模板元信息与上架状态，不影响已安装实例配置；仅管理员可操作",
+      "request": {
+        "id": "path, 模板 ID",
+        "name": "string(<=64)，可选",
+        "summary": "string(<=255)，可选",
+        "description": "string(<=2048)，可选",
+        "category": "string(<=32)，可选",
+        "enabled": "boolean，可选"
+      },
+      "response": "Result<McpTemplateDetailVO>",
+      "errorCodes": [10004, 40010, 400]
+    },
+    {
+      "id": "T-18",
+      "method": "POST",
+      "path": "/mcp/market/templates/{id}/versions",
+      "auth": "bearer+admin",
+      "description": "发布模板新版本：写入版本历史并切换模板当前配置，已安装实例需显式升级后生效；同模板版本号不可重复",
+      "request": {
+        "id": "path, 模板 ID",
+        "version": "string(<=20)，必填",
+        "transport": "stdio|http，必填",
+        "command": "string(<=255)，可选",
+        "args": "string[]，可选",
+        "url": "string(<=512)，可选",
+        "params": "[{ key, label, required, secret, target, defaultValue }]，可选",
+        "timeoutMs": "int，可选",
+        "changelog": "string(<=255)，可选"
+      },
+      "response": "Result<McpTemplateDetailVO>",
+      "errorCodes": [10004, 40010, 40013, 40009, 40003, 400]
+    },
+    {
+      "id": "T-19",
+      "method": "POST",
+      "path": "/mcp/market/templates/{id}/install",
+      "auth": "bearer+admin",
+      "description": "一键安装模板：模板默认配置叠加用户覆盖参数后创建服务实例并同步工具；同一模板仅允许一个安装实例",
+      "request": {
+        "id": "path, 模板 ID",
+        "name": "string(<=64)，可选，缺省模板名",
+        "slug": "string，可选，缺省模板 slug",
+        "env": "object<string,string>，可选",
+        "headers": "object<string,string>，可选",
+        "enabled": "boolean，可选，缺省 true"
+      },
+      "response": "201 Result<{ serverId, name, slug, version, toolCount, healthStatus }>",
+      "errorCodes": [10004, 40010, 40011, 40009, 40003, 40005, 400]
+    },
+    {
+      "id": "T-20",
+      "method": "DELETE",
+      "path": "/mcp/market/templates/{id}/install",
+      "auth": "bearer+admin",
+      "description": "卸载模板：删除对应服务实例并回退安装计数；未安装时返回 40012",
+      "request": {
+        "id": "path, 模板 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [10004, 40010, 40012]
+    },
+    {
+      "id": "T-21",
+      "method": "POST",
+      "path": "/mcp/market/templates/{id}/upgrade",
+      "auth": "bearer+admin",
+      "description": "升级已安装实例到模板当前版本：覆盖 transport/command/args/url/timeout，保留用户已填 env/header，随后同步工具；已是最新返回 40014",
+      "request": {
+        "id": "path, 模板 ID"
+      },
+      "response": "Result<{ serverId, fromVersion, toVersion, toolCount, synced, healthStatus }>",
+      "errorCodes": [10004, 40010, 40012, 40014, 40009, 40003]
+    },
+    {
+      "id": "T-22",
+      "method": "POST",
+      "path": "/mcp/market/templates/{id}/rating",
+      "auth": "bearer",
+      "description": "模板评分，1~5 星；同一用户重复评分覆盖旧值，返回最新均分、评分人数与本人评分",
+      "request": {
+        "id": "path, 模板 ID",
+        "score": "int(1-5)，必填"
+      },
+      "response": "Result<{ templateId, ratingAvg, ratingCount, myScore }>",
+      "errorCodes": [40010, 400]
+    },
+    {
+      "id": "T-23",
+      "method": "GET",
+      "path": "/mcp/market/ranking",
+      "auth": "bearer",
+      "description": "MCP 市场使用排行，按工具调用次数、安装次数、评分依次降序，最多返回 20 条",
+      "request": {
+        "limit": "query, 1-20，缺省 10"
+      },
+      "response": "Result<{ items: [{ templateId, name, slug, category, callCount, installCount, ratingAvg, ratingCount }] }>",
+      "errorCodes": []
+    },
+    {
+      "id": "E-01b",
+      "method": "GET",
+      "path": "/eval/datasets",
+      "auth": "bearer",
+      "description": "评测数据集列表，按创建时间倒序分页；E-01 已被导出接口占用，故评测数据集使用 b 后缀编号",
+      "request": {
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<DatasetVO>>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "E-02b",
+      "method": "POST",
+      "path": "/eval/datasets",
+      "auth": "bearer+admin",
+      "description": "创建评测数据集，可设置 private/public 可见性；仅管理员可操作",
+      "request": {
+        "name": "string，必填",
+        "description": "string，可选",
+        "visibility": "private|public，可选"
+      },
+      "response": "201 Result<DatasetVO>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "E-03",
+      "method": "GET",
+      "path": "/eval/datasets/{id}",
+      "auth": "bearer",
+      "description": "评测数据集详情，含用例总数与可见性",
+      "request": {
+        "id": "path, 数据集 ID"
+      },
+      "response": "Result<DatasetVO>",
+      "errorCodes": [60012]
+    },
+    {
+      "id": "E-04",
+      "method": "PATCH",
+      "path": "/eval/datasets/{id}",
+      "auth": "bearer+admin",
+      "description": "修改数据集名称、描述与可见性；数据集正在运行时拒绝修改",
+      "request": {
+        "id": "path, 数据集 ID",
+        "name": "string，可选",
+        "description": "string，可选",
+        "visibility": "private|public，可选"
+      },
+      "response": "Result<DatasetVO>",
+      "errorCodes": [60012, 60004, 400]
+    },
+    {
+      "id": "E-05",
+      "method": "DELETE",
+      "path": "/eval/datasets/{id}",
+      "auth": "bearer+admin",
+      "description": "删除数据集及其用例，正在运行的数据集拒绝删除",
+      "request": {
+        "id": "path, 数据集 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [60012, 60004]
+    },
+    {
+      "id": "E-06",
+      "method": "GET",
+      "path": "/eval/datasets/{id}/cases",
+      "auth": "bearer",
+      "description": "数据集用例列表，分页返回问题、知识库范围、标准答案与相关切片",
+      "request": {
+        "id": "path, 数据集 ID",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<CaseVO>>",
+      "errorCodes": [60012, 400]
+    },
+    {
+      "id": "E-07",
+      "method": "POST",
+      "path": "/eval/datasets/{id}/cases",
+      "auth": "bearer+admin",
+      "description": "批量新增用例，caseKey 在数据集内唯一，单次最多 200 条；返回创建数、更新数与失败明细",
+      "request": {
+        "id": "path, 数据集 ID",
+        "cases": "[{ caseKey, question, kbIds, groundTruth, relevantChunkIds, tags, difficulty }]，1-200 条"
+      },
+      "response": "Result<{ created, updated, failed: [{ line, error }] }>",
+      "errorCodes": [60012, 60006, 60004, 400]
+    },
+    {
+      "id": "E-08",
+      "method": "PUT",
+      "path": "/eval/cases/{id}",
+      "auth": "bearer+admin",
+      "description": "修改单条用例，caseKey 冲突时返回 60006",
+      "request": {
+        "id": "path, 用例 ID",
+        "caseKey": "string，可选",
+        "question": "string，可选",
+        "kbIds": "string[]，可选",
+        "groundTruth": "string，可选",
+        "relevantChunkIds": "string[]，可选",
+        "tags": "string[]，可选",
+        "difficulty": "easy|medium|hard，可选"
+      },
+      "response": "Result<CaseVO>",
+      "errorCodes": [60005, 60006, 400]
+    },
+    {
+      "id": "E-09",
+      "method": "DELETE",
+      "path": "/eval/cases/{id}",
+      "auth": "bearer+admin",
+      "description": "删除单条评测用例",
+      "request": {
+        "id": "path, 用例 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [60005]
+    },
+    {
+      "id": "E-10",
+      "method": "POST",
+      "path": "/eval/datasets/{id}/import",
+      "auth": "bearer+admin",
+      "description": "从 JSONL 导入用例（multipart/form-data，字段名 file），逐行校验并返回失败行号",
+      "request": {
+        "id": "path, 数据集 ID",
+        "file": "multipart/form-data，JSONL 文件"
+      },
+      "response": "Result<{ total, created, failed: [{ line, error }] }>",
+      "errorCodes": [60012, 60009, 60004]
+    },
+    {
+      "id": "E-11",
+      "method": "GET",
+      "path": "/eval/datasets/{id}/export",
+      "auth": "bearer",
+      "description": "导出数据集用例为 JSONL 附件",
+      "request": {
+        "id": "path, 数据集 ID"
+      },
+      "response": "application/x-ndjson，Content-Disposition: attachment; filename=cases.jsonl",
+      "errorCodes": [60012]
+    },
+    {
+      "id": "E-12",
+      "method": "POST",
+      "path": "/eval/runs",
+      "auth": "bearer+admin",
+      "description": "发起评测运行，异步执行并可续跑；数据集为空、配置非法或并发超限时拒绝",
+      "request": {
+        "datasetId": "string，必填",
+        "name": "string，可选",
+        "config": "{ kbIds, retrieval: { denseTopK, sparseTopK, rerankTopK, rrfK, rerankMinScore, rerankEnabled }, promptVersions, model, judgeModel, concurrency, seed, maxTokens }，可选"
+      },
+      "response": "201 Result<EvalRunVO>",
+      "errorCodes": [60012, 60002, 60007, 60010, 400]
+    },
+    {
+      "id": "E-13",
+      "method": "GET",
+      "path": "/eval/runs",
+      "auth": "bearer",
+      "description": "评测运行列表，支持数据集与状态过滤",
+      "request": {
+        "datasetId": "query, 可选",
+        "status": "query, pending|running|succeeded|failed|canceled，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<EvalRunVO>>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "E-14",
+      "method": "GET",
+      "path": "/eval/runs/{id}",
+      "auth": "bearer",
+      "description": "评测运行详情，含五项指标聚合、进度与成功失败数",
+      "request": {
+        "id": "path, 运行 ID"
+      },
+      "response": "Result<EvalRunVO>",
+      "errorCodes": [60003]
+    },
+    {
+      "id": "E-15",
+      "method": "GET",
+      "path": "/eval/runs/{id}/results",
+      "auth": "bearer",
+      "description": "评测结果明细，可按用例状态过滤，返回召回、MRR、忠实度等指标与耗时消耗",
+      "request": {
+        "id": "path, 运行 ID",
+        "status": "query, 用例状态，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<EvalResultVO>>",
+      "errorCodes": [60003, 400]
+    },
+    {
+      "id": "E-16",
+      "method": "POST",
+      "path": "/eval/runs/{id}/cancel",
+      "auth": "bearer+admin",
+      "description": "取消进行中的评测运行，已结束的运行返回 60004",
+      "request": {
+        "id": "path, 运行 ID"
+      },
+      "response": "Result<{ status }>",
+      "errorCodes": [60003, 60004]
+    },
+    {
+      "id": "E-17",
+      "method": "POST",
+      "path": "/eval/runs/{id}/retry-failed",
+      "auth": "bearer+admin",
+      "description": "重跑失败用例，生成新的运行记录并跳过已成功用例；无失败用例或并发超限时拒绝",
+      "request": {
+        "id": "path, 运行 ID"
+      },
+      "response": "Result<{ newRunId }>",
+      "errorCodes": [60003, 60004, 60010]
+    },
+    {
+      "id": "E-18",
+      "method": "GET",
+      "path": "/eval/runs/{id}/report",
+      "auth": "bearer",
+      "description": "导出评测报告，format=json 返回结构化报告，csv/md 返回附件流",
+      "request": {
+        "id": "path, 运行 ID",
+        "format": "query, json|csv|md，缺省 json"
+      },
+      "response": "format=json 返回 Result<{ run, results }>；其余返回附件流",
+      "errorCodes": [60003, 60007]
+    },
+    {
+      "id": "E-19",
+      "method": "GET",
+      "path": "/eval/compare",
+      "auth": "bearer",
+      "description": "对比两次运行的指标差异，返回各指标基线与目标值、置信区间与显著标记，以及变化最大的用例",
+      "request": {
+        "baseRunId": "query, 基线运行 ID，必填",
+        "targetRunId": "query, 目标运行 ID，必填"
+      },
+      "response": "Result<{ metrics: [{ name, base, target, delta, ciLow, ciHigh, significant }], changedCases: [{ caseId, caseKey, recallDelta, faithfulnessDelta, change }] }>",
+      "errorCodes": [60003, 400]
+    },
+    {
+      "id": "W-01",
+      "method": "GET",
+      "path": "/workflows",
+      "auth": "bearer",
+      "description": "工作流列表，按更新时间倒序分页，返回节点数与当前版本",
+      "request": {
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<WorkflowVO>>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "W-02",
+      "method": "POST",
+      "path": "/workflows",
+      "auth": "bearer",
+      "description": "创建工作流并校验 DAG，节点数受上限约束，节点类型需受支持",
+      "request": {
+        "name": "string，必填",
+        "description": "string，可选",
+        "dag": "object，必填，工作流 DAG 定义"
+      },
+      "response": "201 Result<WorkflowVO>",
+      "errorCodes": [70005, 70007, 70002, 400]
+    },
+    {
+      "id": "W-03",
+      "method": "GET",
+      "path": "/workflows/{id}",
+      "auth": "bearer",
+      "description": "工作流详情，返回当前 DAG、版本与状态",
+      "request": {
+        "id": "path, 工作流 ID"
+      },
+      "response": "Result<WorkflowVO>",
+      "errorCodes": [70003]
+    },
+    {
+      "id": "W-04",
+      "method": "PUT",
+      "path": "/workflows/{id}",
+      "auth": "bearer",
+      "description": "保存工作流 DAG，携带 version 做乐观锁校验，冲突返回 70008；保存前执行 DAG 校验",
+      "request": {
+        "id": "path, 工作流 ID",
+        "version": "int，必填，当前版本号",
+        "dag": "object，必填，工作流 DAG 定义"
+      },
+      "response": "Result<WorkflowVO>",
+      "errorCodes": [70003, 70008, 70005, 70007, 70002, 400]
+    },
+    {
+      "id": "W-05",
+      "method": "DELETE",
+      "path": "/workflows/{id}",
+      "auth": "bearer",
+      "description": "删除工作流，仅所有者可操作",
+      "request": {
+        "id": "path, 工作流 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [70003]
+    },
+    {
+      "id": "W-06",
+      "method": "POST",
+      "path": "/workflows/{id}/copy",
+      "auth": "bearer",
+      "description": "复制工作流为当前用户的新工作流，DAG 与配置完整保留",
+      "request": {
+        "id": "path, 工作流 ID"
+      },
+      "response": "201 Result<WorkflowVO>",
+      "errorCodes": [70003, 70005]
+    },
+    {
+      "id": "W-07",
+      "method": "POST",
+      "path": "/workflows/{id}/validate",
+      "auth": "bearer",
+      "description": "校验 DAG，可传入未保存的 dag 做预校验；返回是否通过及逐条错误（rule、nodeId、message）",
+      "request": {
+        "id": "path, 工作流 ID",
+        "dag": "object，可选，缺省校验已保存的 DAG"
+      },
+      "response": "Result<{ valid, errors: [{ rule, nodeId, message }] }>",
+      "errorCodes": [70003, 400]
+    },
+    {
+      "id": "W-08",
+      "method": "POST",
+      "path": "/workflows/{id}/run/stream",
+      "auth": "bearer",
+      "description": "运行工作流并以 SSE 流式返回节点事件；X-Request-Id 作为幂等键，同键不同体返回 10009、处理中返回 10010",
+      "request": {
+        "id": "path, 工作流 ID",
+        "X-Request-Id": "header, 可选，幂等键",
+        "inputs": "object，可选，工作流入参",
+        "version": "int，可选，缺省运行当前版本"
+      },
+      "response": "text/event-stream",
+      "errorCodes": [70003, 70002, 70010, 70011, 70012, 10009, 10010, 400]
+    },
+    {
+      "id": "W-09",
+      "method": "GET",
+      "path": "/workflows/{id}/runs",
+      "auth": "bearer",
+      "description": "工作流运行记录列表，分页返回状态、耗时与错误信息",
+      "request": {
+        "id": "path, 工作流 ID",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<WorkflowRunVO>>",
+      "errorCodes": [70003, 400]
+    },
+    {
+      "id": "W-10",
+      "method": "GET",
+      "path": "/workflow-runs/{runId}",
+      "auth": "bearer",
+      "description": "工作流运行详情，含入参、输出、错误与耗时",
+      "request": {
+        "runId": "path, 运行 ID"
+      },
+      "response": "Result<WorkflowRunVO>",
+      "errorCodes": [70006]
+    },
+    {
+      "id": "W-11",
+      "method": "GET",
+      "path": "/workflow-runs/{runId}/nodes",
+      "auth": "bearer",
+      "description": "工作流节点执行记录，返回每个节点的状态、输入输出摘要、耗时与错误",
+      "request": {
+        "runId": "path, 运行 ID"
+      },
+      "response": "Result<[NodeRunVO]>",
+      "errorCodes": [70006]
+    },
+    {
+      "id": "W-12",
+      "method": "POST",
+      "path": "/workflow-runs/{runId}/rerun",
+      "auth": "bearer",
+      "description": "从指定节点重跑失败或已取消的运行，快照过期返回 70009，重跑次数受上限约束；以 SSE 返回节点事件",
+      "request": {
+        "runId": "path, 运行 ID",
+        "X-Request-Id": "header, 可选，幂等键",
+        "fromNodeId": "string，必填，起始节点"
+      },
+      "response": "text/event-stream",
+      "errorCodes": [70006, 70010, 70004, 70009, 400]
+    },
+    {
+      "id": "M-01b",
+      "method": "GET",
+      "path": "/memories",
+      "auth": "bearer",
+      "description": "长期记忆列表，支持类型与状态过滤，分页返回键值、置信度与最近命中时间；M-01~M-05 已被分享接口占用，故记忆使用 b 后缀编号",
+      "request": {
+        "type": "query, preference|fact|profile 等，可选",
+        "status": "query, active|archived 等，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<{ id, type, key, value, confidence, status, lastHitAt, createdAt, updatedAt }>>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "M-02b",
+      "method": "DELETE",
+      "path": "/memories/{id}",
+      "auth": "bearer",
+      "description": "删除单条长期记忆",
+      "request": {
+        "id": "path, 记忆 ID"
+      },
+      "response": "204 No Content",
+      "errorCodes": [50003]
+    },
+    {
+      "id": "M-03b",
+      "method": "DELETE",
+      "path": "/memories",
+      "auth": "bearer",
+      "description": "清空当前用户全部长期记忆，返回删除条数",
+      "request": {},
+      "response": "Result<{ deletedCount }>",
+      "errorCodes": []
+    },
+    {
+      "id": "M-04b",
+      "method": "GET",
+      "path": "/memory/settings",
+      "auth": "bearer",
+      "description": "读取长期记忆开关、条目数与最近抽取时间",
+      "request": {},
+      "response": "Result<{ enabled, itemCount, lastExtractedAt }>",
+      "errorCodes": []
+    },
+    {
+      "id": "M-05b",
+      "method": "PUT",
+      "path": "/memory/settings",
+      "auth": "bearer",
+      "description": "更新长期记忆开关，关闭后不再抽取新记忆但保留存量",
+      "request": {
+        "enabled": "boolean，必填"
+      },
+      "response": "Result<{ enabled, itemCount, lastExtractedAt }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "M-06b",
+      "method": "GET",
+      "path": "/memories/export",
+      "auth": "bearer",
+      "description": "导出当前用户全部长期记忆为 JSON 附件",
+      "request": {},
+      "response": "application/json，Content-Disposition: attachment; filename=memories.json",
+      "errorCodes": []
+    },
+    {
+      "id": "D-01",
+      "method": "GET",
+      "path": "/dashboard/overview",
+      "auth": "bearer",
+      "description": "看板概览，返回请求量、成功率、首字延迟均值与 P95、Token 总量、成本、活跃用户、工具调用数与配额使用率",
+      "request": {
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选",
+        "scope": "query, self|all，可选，非管理员强制 self"
+      },
+      "response": "Result<{ requests, successRate, avgFirstTokenMs, p95FirstTokenMs, totalTokens, cost, activeUsers, toolCalls, quotaUsedRatio }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "D-02",
+      "method": "GET",
+      "path": "/dashboard/usage",
+      "auth": "bearer",
+      "description": "看板调用与延迟趋势，支持路由、模型过滤与按天/小时聚合",
+      "request": {
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选",
+        "route": "query, fast|deep|auto，可选",
+        "model": "query, 模型名，可选",
+        "granularity": "query, day|hour，缺省 day"
+      },
+      "response": "Result<{ items: [{ date, route, requests, successRate, firstTokenP50, firstTokenP95, durationP95 }] }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "D-03",
+      "method": "GET",
+      "path": "/dashboard/cost",
+      "auth": "bearer",
+      "description": "看板成本趋势，按日期与模型聚合成本，并返回区间成本 Top10 用户",
+      "request": {
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选",
+        "model": "query, 模型名，可选",
+        "user": "query, 用户 ID，可选，仅管理员生效"
+      },
+      "response": "Result<{ items: [{ date, model, inputTokens, outputTokens, cost }], total, users: [{ userId, name, tokens, cost }] }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "D-04",
+      "method": "GET",
+      "path": "/dashboard/tools",
+      "auth": "bearer",
+      "description": "看板工具调用统计，返回各工具调用量、成功率与 P95 耗时，以及失败原因按错误码聚合",
+      "request": {
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选",
+        "serverId": "query, 可选",
+        "toolName": "query, 可选"
+      },
+      "response": "Result<{ items: [{ toolName, calls, successRate, p95DurationMs }], failures: [{ reason, count }] }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "D-05",
+      "method": "GET",
+      "path": "/dashboard/eval-trend",
+      "auth": "bearer",
+      "description": "看板评测趋势，按运行时间倒序返回最近若干次运行的指标，供劣化点标红",
+      "request": {
+        "limit": "query, 1-20，缺省 3",
+        "datasetId": "query, 可选"
+      },
+      "response": "Result<{ items: [{ runId, name, createdAt, metrics }] }>",
+      "errorCodes": [400]
+    },
+    {
+      "id": "D-06",
+      "method": "GET",
+      "path": "/dashboard/export",
+      "auth": "bearer",
+      "description": "导出看板数据为 CSV，type 仅支持 usage、cost、tools",
+      "request": {
+        "type": "query, usage|cost|tools，必填",
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选"
+      },
+      "response": "text/csv，Content-Disposition: attachment; filename=dashboard-{type}.csv",
+      "errorCodes": [400]
+    },
+    {
+      "id": "AD-01",
+      "method": "GET",
+      "path": "/admin/users",
+      "auth": "bearer+admin",
+      "description": "用户列表，支持用户名/邮箱/昵称关键词与状态过滤，仅管理员可访问",
+      "request": {
+        "keyword": "query, 可选",
+        "status": "query, 1 正常|2 禁用，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20"
+      },
+      "response": "Result<PageResult<UserVO>>",
+      "errorCodes": [10004, 400]
+    },
+    {
+      "id": "AD-02",
+      "method": "PATCH",
+      "path": "/admin/users/{id}",
+      "auth": "bearer+admin",
+      "description": "修改用户状态、每日配额与角色；禁止禁用或改角色于当前登录管理员，且不得移除最后一个启用管理员",
+      "request": {
+        "id": "path, 用户 ID",
+        "status": "1 正常|2 禁用，可选",
+        "dailyTokenQuota": "int，>=0，可选",
+        "role": "user|admin，可选"
+      },
+      "response": "Result<UserVO>",
+      "errorCodes": [10004, 404, 400]
+    },
+    {
+      "id": "AD-03",
+      "method": "GET",
+      "path": "/admin/audit-logs",
+      "auth": "bearer+admin",
+      "description": "管理端审计日志查询，支持用户、动作、结果与时间范围过滤；携带 format 时导出为附件",
+      "request": {
+        "userId": "query, 可选",
+        "action": "query, 动作名，可选",
+        "result": "query, success|failed，可选",
+        "from": "query, 毫秒时间戳，可选",
+        "to": "query, 毫秒时间戳，可选",
+        "page": "query, 从 1 开始，缺省 1",
+        "size": "query, 1-100，缺省 20",
+        "format": "query, csv|json，可选，缺省返回分页结构"
+      },
+      "response": "缺省返回 Result<PageResult<AuditLogVO>>；携带 format 时返回附件流",
+      "errorCodes": [10004, 400]
+    },
+    {
+      "id": "AD-04",
+      "method": "GET",
+      "path": "/admin/prompts",
+      "auth": "bearer+admin",
+      "description": "Prompt 模板列表，返回模板键、名称、当前生效版本与更新时间",
+      "request": {},
+      "response": "Result<{ items: [{ key, name, activeVersion, updatedAt }] }>",
+      "errorCodes": [10004]
+    },
+    {
+      "id": "AD-05",
+      "method": "GET",
+      "path": "/admin/prompts/{key}",
+      "auth": "bearer+admin",
+      "description": "Prompt 模板详情，返回全部版本内容与状态",
+      "request": {
+        "key": "path, 模板键"
+      },
+      "response": "Result<{ key, versions: [{ id, version, status, hash, changeNote, createdBy, createdAt, content }] }>",
+      "errorCodes": [10004, 404]
+    },
+    {
+      "id": "AD-06",
+      "method": "POST",
+      "path": "/admin/prompts/{key}/versions",
+      "auth": "bearer+admin",
+      "description": "新建 Prompt 版本，校验模板变量合法后保存为草稿，返回新版本详情",
+      "request": {
+        "key": "path, 模板键",
+        "content": "string，可选，缺省沿用当前生效版本",
+        "variables": "object，可选，模板变量定义",
+        "changeNote": "string，可选"
+      },
+      "response": "201 Result<{ id, version, status, hash, changeNote, createdBy, createdAt, content }>",
+      "errorCodes": [10004, 404, 20006, 400]
+    },
+    {
+      "id": "AD-07",
+      "method": "POST",
+      "path": "/admin/prompts/{key}/versions/{version}/publish",
+      "auth": "bearer+admin",
+      "description": "发布指定 Prompt 版本并刷新缓存，返回生效版本与内容哈希",
+      "request": {
+        "key": "path, 模板键",
+        "version": "path, 版本号"
+      },
+      "response": "Result<{ key, activeVersion, hash }>",
+      "errorCodes": [10004, 404]
+    },
+    {
+      "id": "AD-08",
+      "method": "POST",
+      "path": "/admin/prompts/{key}/rollback",
+      "auth": "bearer+admin",
+      "description": "回滚 Prompt 到指定历史版本，未指定版本时回滚到上一个生效版本",
+      "request": {
+        "key": "path, 模板键",
+        "version": "int，可选，目标版本号"
+      },
+      "response": "Result<{ key, activeVersion }>",
+      "errorCodes": [10004, 404, 400]
+    },
+    {
+      "id": "S-01",
+      "method": "GET",
+      "path": "/system/health",
+      "auth": "public",
+      "description": "健康检查，返回服务状态、版本与服务器时间，供启动探测",
+      "request": {},
+      "response": "Result<{ status, version, time }>",
+      "errorCodes": []
+    },
+    {
+      "id": "S-02",
+      "method": "GET",
+      "path": "/system/config",
+      "auth": "public",
+      "description": "公开配置，返回应用名称与版本、注册开关、默认模式、每日配额、上传限制、允许的文件类型与记忆默认开关",
+      "request": {},
+      "response": "Result<{ appName, version, selfRegistrationEnabled, defaultMode, dailyTokenQuota, maxUploadMb, allowedFileTypes, memoryDefaultEnabled }>",
+      "errorCodes": []
+    }
+  ]
+}

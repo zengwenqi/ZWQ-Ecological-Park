@@ -1,0 +1,21 @@
+{
+  "id": "blog",
+  "name": "小站博客",
+  "tagline": "长期写作与生活记录，持续产出图文内容。",
+  "description": "技术与生活混写的内容站，提供文章、动态、食记与曲库，是门户文章索引的数据来源。",
+  "kind": "work",
+  "status": "active",
+  "url": "http://localhost:4324/",
+  "repo": null,
+  "docs": null,
+  "year": 2026,
+  "stack": ["Vue", "Spring Boot", "MinIO", "MySQL"],
+  "accent": "#f2c46d",
+  "cover": null,
+  "featured": true,
+  "order": 20,
+  "sso": true,
+  "hidden": false,
+  "links": [],
+  "gallery": []
+}

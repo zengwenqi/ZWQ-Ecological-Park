@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agenthub.local/contracts/portal/api.schema.json",
+  "title": "Portal API Contract",
+  "description": "门户 /portal/v1 的响应结构。路径与字段以本文件及 docs/portal/05-数据与接口契约.md 为准。",
+  "$defs": {
+    "Envelope": {
+      "type": "object",
+      "required": ["code", "message", "data", "traceId", "timestamp"],
+      "properties": {
+        "code": { "type": "integer", "description": "0 成功，非 0 业务错误" },
+        "message": { "type": "string" },
+        "data": {},
+        "traceId": { "type": "string" },
+        "timestamp": { "type": "integer" }
+      }
+    },
+    "Cta": {
+      "type": "object",
+      "required": ["label", "href"],
+      "properties": {
+        "label": { "type": "string" },
+        "href": { "type": "string" }
+      }
+    },
+    "SiteData": {
+      "type": "object",
+      "required": ["site", "hero"],
+      "properties": {
+        "site": {
+          "type": "object",
+          "required": ["name", "owner", "title", "description"],
+          "properties": {
+            "name": { "type": "string" },
+            "owner": { "type": "string" },
+            "title": { "type": "string" },
+            "description": { "type": "string" }
+          }
+        },
+        "hero": {
+          "type": "object",
+          "required": ["title", "subtitle"],
+          "properties": {
+            "eyebrow": { "type": "string" },
+            "title": { "type": "string" },
+            "subtitle": { "type": "string" },
+            "primaryCta": { "$ref": "#/$defs/Cta" },
+            "secondaryCta": { "$ref": "#/$defs/Cta" }
+          }
+        },
+        "now": {
+          "type": ["object", "null"],
+          "properties": {
+            "status": { "type": "string" },
+            "main": { "type": "string" },
+            "recent": { "type": "string" },
+            "next": { "type": "string" },
+            "updatedAt": { "type": "string" }
+          }
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["group", "items"],
+            "properties": {
+              "group": { "type": "string" },
+              "items": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date", "title"],
+            "properties": {
+              "date": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["design", "release", "rewrite", "migration", "offline"]
+              }
+            }
+          }
+        },
+        "contact": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "value", "href"],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "string" },
+              "href": { "type": "string" }
+            }
+          }
+        },
+        "aboutMarkdown": { "type": "string" }
+      }
+    },
+    "Project": {
+      "type": "object",
+      "required": [
+        "id", "name", "tagline", "kind", "status", "url", "year",
+        "stack", "accent", "featured", "order", "sso", "links"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "tagline": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "kind": { "type": "string", "enum": ["work", "infra"] },
+        "status": { "type": "string", "enum": ["active", "wip", "archived", "planned"] },
+        "url": { "type": "string" },
+        "repo": { "type": ["string", "null"] },
+        "docs": { "type": ["string", "null"] },
+        "year": { "type": "integer" },
+        "stack": { "type": "array", "items": { "type": "string" } },
+        "accent": { "type": "string" },
+        "cover": { "type": ["string", "null"] },
+        "featured": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "sso": { "type": "boolean" },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "url"],
+            "properties": {
+              "label": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "ProjectsData": {
+      "type": "object",
+      "required": ["total", "items"],
+      "properties": {
+        "total": { "type": "integer" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/Project" } }
+      }
+    },
+    "WritingItem": {
+      "type": "object",
+      "required": ["id", "slug", "title", "tags", "publishedAt", "url"],
+      "properties": {
+        "id": { "type": "string" },
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "publishedAt": { "type": ["string", "null"] },
+        "viewCount": { "type": "integer" },
+        "url": { "type": "string" }
+      }
+    },
+    "WritingData": {
+      "type": "object",
+      "required": ["total", "page", "size", "items", "source", "stale"],
+      "properties": {
+        "total": { "type": "integer" },
+        "page": { "type": "integer" },
+        "size": { "type": "integer" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/WritingItem" } },
+        "source": {
+          "type": "string",
+          "enum": ["live", "cache", "stale", "snapshot"],
+          "description": "live 实时 / cache 缓存 / stale 最近成功值 / snapshot 打包快照"
+        },
+        "stale": { "type": "boolean" },
+        "fetchedAt": { "type": ["string", "null"] }
+      }
+    },
+    "AuthMeData": {
+      "type": "object",
+      "required": ["authenticated", "user"],
+      "properties": {
+        "authenticated": { "type": "boolean" },
+        "user": {
+          "type": ["object", "null"],
+          "properties": {
+            "sub": { "type": "string" },
+            "username": { "type": "string" },
+            "nickname": { "type": "string" },
+            "avatar": { "type": ["string", "null"] },
+            "role": { "type": "string" }
+          }
+        }
+      }
+    },
+    "HealthData": {
+      "type": "object",
+      "required": ["status", "manifests", "feed", "auth"],
+      "properties": {
+        "status": { "type": "string", "enum": ["UP", "DEGRADED", "DOWN"] },
+        "manifests": {
+          "type": "object",
+          "required": ["count", "warnings"],
+          "properties": {
+            "count": { "type": "integer" },
+            "warnings": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "feed": {
+          "type": "object",
+          "properties": {
+            "source": { "type": "string" },
+            "ageSeconds": { "type": ["integer", "null"] }
+          }
+        },
+        "auth": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "redis": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/Envelope" }
+  ]
+}

@@ -1,0 +1,159 @@
+/* ==========================================================================
+   操作加载态：双环旋转 + 按钮扫光 + 顶部进度条
+   覆盖 Element Plus 默认的单圈 spinner，保持简洁但更有辨识度
+   ========================================================================== */
+
+@keyframes ah-spin-clockwise {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ah-spin-counter {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes ah-button-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes ah-indicator-run {
+  0% {
+    transform: translateX(-100%) scaleX(0.35);
+  }
+  45% {
+    transform: translateX(10%) scaleX(1);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.35);
+  }
+}
+
+/* ---------- 按钮内 loading 图标：双环反向旋转 ---------- */
+.el-button .el-icon.is-loading {
+  position: relative;
+  animation: none !important;
+}
+
+.el-button .el-icon.is-loading > svg {
+  display: none;
+}
+
+.el-button .el-icon.is-loading::before,
+.el-button .el-icon.is-loading::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.el-button .el-icon.is-loading::before {
+  inset: 0;
+  border: 1.5px solid transparent;
+  border-top-color: currentColor;
+  border-right-color: currentColor;
+  animation: ah-spin-clockwise 0.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.el-button .el-icon.is-loading::after {
+  inset: 3.5px;
+  border: 1.5px solid transparent;
+  border-bottom-color: currentColor;
+  opacity: 0.45;
+  animation: ah-spin-counter 0.95s linear infinite;
+}
+
+/* ---------- 按钮扫光：仅在 loading 期间出现 ---------- */
+.el-button.is-loading {
+  position: relative;
+  overflow: hidden;
+  cursor: progress;
+}
+
+.el-button.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  animation: ah-button-sweep 1.5s var(--ah-ease) infinite;
+}
+
+.el-button.is-plain.is-loading::after,
+.el-button.is-text.is-loading::after,
+.el-button.is-link.is-loading::after {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in srgb, currentColor 12%, transparent) 50%,
+    transparent 100%
+  );
+}
+
+/* 暗色主题下实心按钮的扫光略微收敛，避免过曝 */
+html.theme-dark .el-button--primary.is-loading::after {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+/* ---------- 表格行级加载 ---------- */
+/* 行内任一操作进行中：其余按钮由模板置灰，这里补充行的视觉从属感 */
+.ah-row-pending {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ah-color-primary) 5%, transparent),
+    transparent 65%
+  );
+}
+
+/* ---------- 页面顶部全局进度条 ---------- */
+.ah-action-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 3000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ah-action-indicator__bar {
+  display: block;
+  height: 100%;
+  width: 42%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #0e7490, #22d3ee, #0e7490);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+  animation: ah-indicator-run 1.15s var(--ah-ease) infinite;
+}
+
+.ah-indicator-enter-active,
+.ah-indicator-leave-active {
+  transition: opacity 180ms var(--ah-ease);
+}
+
+.ah-indicator-enter-from,
+.ah-indicator-leave-to {
+  opacity: 0;
+}

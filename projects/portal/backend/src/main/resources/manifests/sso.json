@@ -1,0 +1,21 @@
+{
+  "id": "sso",
+  "name": "统一身份中心",
+  "tagline": "一套账号打通门户、博客与工作台。",
+  "description": "基于 OIDC 授权码 + PKCE 的登录中心，负责签发身份、单点登出与各站点间的会话同步。",
+  "kind": "infra",
+  "status": "active",
+  "url": "http://localhost:8070/",
+  "repo": null,
+  "docs": null,
+  "year": 2026,
+  "stack": ["Spring Boot", "OIDC", "Redis"],
+  "accent": "#6ee7a8",
+  "cover": null,
+  "featured": false,
+  "order": 10,
+  "sso": false,
+  "hidden": false,
+  "links": [],
+  "gallery": []
+}

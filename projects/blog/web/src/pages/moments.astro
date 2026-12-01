@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Sidebar from '@/components/Sidebar.astro';
+import MomentFeed from '@/components/islands/MomentFeed.vue';
+
+const posts = (await getCollection('posts', ({ data }) => data.status === 'published')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+const day = (value: Date) => value.toISOString().slice(0, 10);
+const since = posts.length ? day(posts[posts.length - 1].data.date) : '';
+const updatedAt = posts.length ? day(posts[0].data.date) : '';
+---
+
+<BaseLayout title="动态 · 小站">
+  <div class="container layout page">
+    <main class="main-col">
+      <div class="page-head">
+        <h1>动态</h1>
+        <p class="lead">短一点的心情和碎片，像朋友圈那样。写下就出现在这里。</p>
+      </div>
+
+      <MomentFeed client:load />
+    </main>
+
+    <Sidebar
+      postCount={posts.length}
+      tags={tags}
+      since={since}
+      updatedAt={updatedAt}
+      recent={posts.slice(0, 2).map((post) => ({
+        id: post.id,
+        title: post.data.title,
+        date: post.data.date,
+        cover: post.data.cover
+      }))}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--sp-5) var(--sp-8);
+  }
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-5);
+  }
+  .page-head h1 {
+    font-size: var(--fs-h1);
+    margin: 0;
+  }
+  .lead {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+</style>

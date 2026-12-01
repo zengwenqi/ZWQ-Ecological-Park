@@ -1,0 +1,219 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: agenthub-control-plane
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_MB:50}MB
+      max-request-size: 52MB
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:13306/agenthub?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USERNAME:}
+    # 本地开发默认值，部署环境必须通过 DB_PASSWORD 覆盖
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+      connection-timeout: 3000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: UTC
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+agenthub:
+  app:
+    name: AgentHub
+    version: 1.0.0
+  auth:
+    self-registration-enabled: ${SELF_REGISTRATION_ENABLED:true}
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    refresh-token-ttl-short: 1d
+    # 会话绝对上限：即使持续活跃，超过该时长必须重新认证一次（合规要求）
+    refresh-token-absolute-ttl: 30d
+    max-login-failures: 5
+    lock-duration: 15m
+  jwt:
+    issuer:
+    secret: ${JWT_SECRET:}
+  # 统一身份（SSO）：只负责认证，本地 user 仍是角色/配额/业务外键的归属
+  oidc:
+    enabled: ${SSO_OIDC_ENABLED:true}
+    issuer: ${SSO_ISSUER:http://localhost:8070}
+    client-id: ${SSO_CLIENT_ID:agenthub-agent}
+    client-secret: ${SSO_CLIENT_SECRET:}
+    redirect-uri: ${SSO_REDIRECT_URI:http://localhost:8080/api/v1/auth/oidc/callback}
+    post-logout-redirect-uri: ${SSO_POST_LOGOUT_REDIRECT_URI:http://localhost:5173/}
+    frontend-base: ${SSO_FRONTEND_BASE:http://localhost:5173}
+    scopes: ${SSO_SCOPES:openid profile email}
+    state-ttl: 10m
+    ticket-ttl: 2m
+  security:
+    # 自定义模型 API Key 的加密主密钥；开发默认值仅供本地使用，生产必须通过 SECRET_KEY 覆盖
+    secret-key: ${SECRET_KEY:agenthub-local-dev-secret-key-please-change-0123456789}
+    # 前端敏感字段传输加密的 RSA 私钥（PKCS#8 Base64），公钥经 /auth/public-key 下发；留空则启动时自动生成临时密钥对
+    rsa-private-key: ${RSA_PRIVATE_KEY:MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCjk9blCTvqBaiaSHM8qIDb8B/ilydN1yQhYh/RlnUnb9rDXsARuyIM+u1zXH/ot9CKsmSCzMwqB0FHQGJSW//8pPkEe7BEsUQuwfZ7ZlhGPqEmO775NrAs1/fw2niHrFnKDQaBanUfrqtmC5PBLH0D6MfF1DawvMbESt9xPMz77EbHVSb+WceKe+RFo5aRPA+B/6eMwDlZEd1ENQeZMmbCUBU1R2TFa827gQ3gLKUJIvfK+RvTLRTwLtEHyJp0OTYeBT0rvn5VxiCrvqZtrb2Hl6/qdFTxTbLBgWkkVJnpxQrr1fxr8bFEg73dV6cOUuLIk76JJjn41Z/UZkA08dY7AgMBAAECggEAHC+CtUdgjAP6l88JEDgmr/8Rt2z9KEP8ZUYvnmETAb8bzlM6vDNm/B6WoKydG5/krqlreUBJo6pJXLoi1vckRke04slfR47V5UqlqoCpkD0Fbn2X/AAo3ik+f0FdyF7xv8d7yfvqf5GM1hIDnSMJzY0kMxnMbKqygys1kiD8XyIB5awDC6m3QCe/s4QchjacmmYohYNqQj89vDNScQ6moKzo2PDu9zCL8T8HNNSFm2SiHqAu6I9TWPmNKxHCtE0PRbZANKCuukpsMvzat0v7x85tBCHM5s3z+mIT6XLPkxKQrenh3I030C4mDaH68UTKpBDrqdg0HjGv/HLBpy1vJQKBgQC3iqmEZau/u7hpp5LhMgxkPwqwpSqzFcIWAd6/iKouru1PnoWeM6VRzcK3q1c5jqpLRJAMnbZXyADvGC+esLIIlW69L+xIdC1r3+sby2TSqbK3cDXoMOylcsyiPvHmb6aWdgUj9s6Uhu0rJ9ruvvgC+REKLuelMSMpnKFJZPBTxwKBgQDkJ4hmstLZMJ5H6QFCDc85WFE+gO+nZC7ZyCIxtBUEhz1U+r9f8KA/kDsUOpNII0+7VX5BR/rWrSywbA6Zn9QJ3hwPxTY7wNuVLHeK23FHi9A1gOyeol4QgfNChpviqsbaSFmSqIz73DRrHAuMz+ZAPYPSSyBrcZzO1NrlG9uB7QKBgEqGuEx1SCbjX38vNvnP664s1vdhKZRsKlHrUnotUQUBrISe1pylVeSAiycvIIzTfBxx65fj1i2Qnah4BqYGE1Re8QdK1UOaQPNDieDQVtEfbN0FaC4u53hKxALBUlICVf9UTsQKrFks7FKQrVoyGtyCK8QZxZ+S8zcrTWZS4S7zAoGACEAtvJkG6vfJIYyZkQvyzH4XIg2DnSgQUavdILMEd490dlhDB3MqOGI84LRlkxxDy+CBmlbCCXVlwlOGC6QuBNVVanSVS3/j8PcUs57P7+hsdSLea7YvdKVeaK95f67xVf97zcPupUUHWEBBYqw6BWS0GazB1WDcbNZhvBtPytkCgYEAqoxvGfbqtTLyQy4S26ComOSxMnZ5zpHj7+WGKS/MyMgNfETEreeQpF5FoxOzD1ZMPCsm9opdcHHUcqd/MfMdSdvNud3xoZQoE28z8b0bWgffD+ehTGmtzHQ40IJYJG0Plmx7EECQAOpBc5uqtIzP/mhRL+4wp6155X0cRXxfAVA=}
+  admin:
+    username: ${ADMIN_USERNAME:}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    nickname: 管理员
+  limits:
+    daily-token-quota: 200000
+    max-upload-mb: 50
+    allowed-file-types:
+      - pdf
+      - docx
+      - md
+      - txt
+    memory-default-enabled: false
+  # 生态外链：通过 /system/config 下发前端，生产改环境变量+重启后端即可，无需重新构建前端
+  links:
+    portal-url: ${PORTAL_PUBLIC_URL:http://localhost:4334/}
+    sso-url: ${SSO_PUBLIC_URL:http://localhost:8070/}
+  cors:
+    # 允许的来源模式（端口用 [*] 通配）：本机开发端口 + 局域网 IP，便于手机/平板直接访问开发服
+    allowed-origin-patterns:
+      - http://localhost:[*]
+      - http://127.0.0.1:[*]
+      - http://[::1]:[*]
+      - http://192.168.*:[*]
+      - http://10.*:[*]
+      - http://172.*:[*]
+  models:
+    # 官方模型的唯一来源（配置系统底层）：启动时扫描同步入库，网页端只读展示。
+    # 调整官方模型改这里并重启即可；API Key 建议用环境变量覆盖，不要提交到代码库。
+    official:
+      - id:
+        name:
+        model-name:
+        base-url:
+        api-key:
+        enabled:
+  agent:
+    # 始终使用真实链路：Java 调用 Python 智能面，不使用内置 Mock 流（项目约定）
+    mock-enabled: ${AGENT_MOCK_ENABLED:false}
+    base-url: ${AGENT_BASE_URL:http://127.0.0.1:8000}
+    internal-token: ${AGENT_INTERNAL_TOKEN:}
+    model: ${AGENT_MODEL:deepseek-chat}
+    # 0 表示不限制单轮时长：长任务只受 token 配额约束，不能被固定时长截断
+    stream-timeout: ${AGENT_STREAM_TIMEOUT:0s}
+    heartbeat: 15s
+    # 工具超时判定（05 §15.3），超过后落库为 timeout 并在回答中附说明
+    tool-timeout: ${AGENT_TOOL_TIMEOUT:10s}
+    # 意图路由联调开关：开启后 auto 模式调用 Python /internal/v1/route（带 Redis 二级缓存）
+    route-enabled: ${AGENT_ROUTE_ENABLED:true}
+    # 略大于 Python 侧 2s 硬超时，便于拿到 degraded 结果而不是本地超时
+    route-timeout: ${AGENT_ROUTE_TIMEOUT:2500ms}
+    # 真实 RAG 链路开关：开启后召回调试与入库索引调用 Python（Qdrant + bm25s）
+    rag-enabled: ${AGENT_RAG_ENABLED:true}
+    # 契约 I-07 为 15s，留出网络与重排余量
+    rag-timeout: ${AGENT_RAG_TIMEOUT:20s}
+    # 入库索引需批量嵌入，长文档耗时远大于召回，单独放宽
+    rag-index-timeout: ${AGENT_RAG_INDEX_TIMEOUT:10m}
+    # 扫描件 PDF：文本层过稀或用户强制勾选时调用智能面 OCR（docs/04 §7.20）
+    ocr-enabled: ${AGENT_OCR_ENABLED:true}
+    ocr-timeout: ${AGENT_OCR_TIMEOUT:20m}
+    # 平均每页有效字符低于该值视为扫描件
+    ocr-min-text-chars: ${AGENT_OCR_MIN_TEXT_CHARS:20}
+    # 上下文预算与摘要压缩（05 §15.3）
+    context:
+      budget-tokens: ${CONTEXT_BUDGET_TOKENS:8000}
+      recent-rounds: ${CONTEXT_RECENT_ROUNDS:6}
+      trigger-tokens: ${CONTEXT_TRIGGER_TOKENS:2800}
+      summary-max-tokens: ${CONTEXT_SUMMARY_MAX_TOKENS:500}
+      # I-08 真实摘要开关：开启后调用 Python /internal/v1/memory/summary，失败回退本地拼接摘要
+      summary-enabled: ${AGENT_CONTEXT_SUMMARY_ENABLED:false}
+      summary-timeout: ${AGENT_CONTEXT_SUMMARY_TIMEOUT:30s}
+    # 长期记忆抽取与删除（05 §13.5 I-09~I-11）
+    memory:
+      # I-09 真实抽取开关：开启后每 6 轮调用 Python /internal/v1/memory/extract，失败回退本地规则
+      extract-enabled: ${AGENT_MEMORY_EXTRACT_ENABLED:true}
+      extract-timeout: ${AGENT_MEMORY_EXTRACT_TIMEOUT:30s}
+      # I-10/I-11 真实删除开关：开启后单条删除与清空调用 Python 物理删除，失败返回 50002
+      manage-enabled: ${AGENT_MEMORY_MANAGE_ENABLED:false}
+    # 模型路由：按任务复杂度在 economy/quality 两档间选择（04 §3.10）
+    model-routing:
+      enabled: ${AGENT_MODEL_ROUTING_ENABLED:false}
+      economy-model: ${AGENT_MODEL_ECONOMY:deepseek-chat}
+      # 质量档默认 deepseek-reasoner；若该模型不可用或不支持工具调用，保持 false 由工具能力守卫回退
+      quality-model: ${AGENT_MODEL_QUALITY:deepseek-reasoner}
+      # 复杂度达到该分值才切质量档（0~100）
+      quality-min-score: ${AGENT_MODEL_QUALITY_MIN_SCORE:60}
+      long-content-chars: ${AGENT_MODEL_LONG_CONTENT_CHARS:200}
+      quality-supports-tools: ${AGENT_MODEL_QUALITY_SUPPORTS_TOOLS:false}
+    # 智能面健康探测与熔断（05 §13.10、04 §12.2）
+    health:
+      enabled: ${AGENT_HEALTH_ENABLED:true}
+      interval: ${AGENT_HEALTH_INTERVAL:30s}
+      timeout: ${AGENT_HEALTH_TIMEOUT:2s}
+      breaker-failures: ${AGENT_BREAKER_FAILURES:3}
+      breaker-open: ${AGENT_BREAKER_OPEN:30s}
+    # I-23 Prompt 缓存失效请求超时（05 §13.9）
+    prompt-invalidate-timeout: ${AGENT_PROMPT_INVALIDATE_TIMEOUT:3s}
+    # MCP 同步工具与工具试用超时（05 §13.6 I-13/I-14）
+    mcp:
+      sync-timeout: ${AGENT_MCP_SYNC_TIMEOUT:15s}
+      call-timeout: ${AGENT_MCP_CALL_TIMEOUT:15s}
+  storage:
+    # local：本地磁盘；minio：对象存储（默认，未启动时上传返回明确错误提示）
+    type: ${STORAGE_TYPE:minio}
+    root: ${UPLOAD_ROOT:./data/uploads}
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://localhost:9005}
+      access-key: ${MINIO_ACCESS_KEY:}
+      secret-key: ${MINIO_SECRET_KEY:}
+      bucket: ${MINIO_BUCKET:agenthub}
+  mail:
+    # 邮件通道：找回密码重置链接 + 新设备登录验证码（05 §12.1 A-10）
+    # 生产通过 MAIL_ENABLED / MAIL_* 覆盖；关闭后新设备登录降级为监控模式（放行 + 安全通知）
+    enabled: ${MAIL_ENABLED:true}
+    # 163 等邮箱服务要求发件人与认证账号一致，缺省复用 SMTP 账号，可用 MAIL_FROM 显式覆盖
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
+    reset-url-base: ${MAIL_RESET_URL_BASE:http://localhost:5173}
+    smtp:
+      host: ${MAIL_HOST:}
+      port: ${MAIL_PORT:}
+      username: ${MAIL_USERNAME:}
+      password: ${MAIL_PASSWORD:}
+      starttls: ${MAIL_STARTTLS:false}
+      ssl: ${MAIL_SSL:true}
+  rate-limit:
+    # 全局限流（05 §10.5），窗口 60 秒；检索调试由独立限流器计数
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth: 10
+    read: 120
+    write: 60
+    chat: 30
+    upload: 10
+    debug: 10
+    eval: 5
+    admin: 60
+
+logging:
+  level:
+    com.agenthub: info
+    com.agenthub.auth: debug

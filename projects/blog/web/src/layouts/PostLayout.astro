@@ -1,0 +1,246 @@
+---
+import CommentSection from '@/components/islands/CommentSection.vue';
+interface Props {
+  title: string;
+  date: Date;
+  no?: number;
+  tags?: string[];
+  description?: string;
+  cover?: string;
+  commentTargetId: string;
+  headings?: { depth: number; slug: string; text: string }[];
+}
+
+const { title, date, no, tags = [], description = '', cover, headings = [], commentTargetId } = Astro.props;
+const iso = date.toISOString().slice(0, 10);
+const toc = headings.filter((item) => item.depth === 2 || item.depth === 3);
+---
+
+<article class="post">
+  <header class={`post-hero ${cover ? '' : 'no-cover'}`} style={cover ? `background-image:url('${cover}')` : undefined}>
+    <div class="mask"></div>
+    <div class="head-inner">
+      <h1 style={`view-transition-name: post-${no ?? iso}`}>{title}</h1>
+      {description && <p class="desc">{description}</p>}
+      <p class="meta">
+        <span>站长</span>
+        <span>·</span>
+        <time datetime={iso}>{iso}</time>
+        {no && (
+          <>
+            <span>·</span>
+            <span class="no">No.{String(no).padStart(3, '0')}</span>
+          </>
+        )}
+      </p>
+      {tags.length > 0 && (
+        <div class="pills">
+          {tags.map((tag) => (
+            <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
+          ))}
+        </div>
+      )}
+    </div>
+  </header>
+
+  <div class="container post-layout">
+    <div class="post-main" data-pagefind-body data-pagefind-meta={`date:${iso}`}>
+      <div class="prose">
+        <slot />
+      </div>
+
+      <div class="actions" data-pagefind-ignore>
+        <slot name="actions" />
+      </div>
+
+      <div class="comments-wrap" id="comments" data-pagefind-ignore>
+        <CommentSection client:visible targetType="article" targetId={commentTargetId} />
+      </div>
+    </div>
+
+    {toc.length > 0 && (
+      <nav class="toc card" id="toc" aria-label="目录">
+        <p class="toc-title">目录</p>
+        <ol>
+          {toc.map((item) => (
+            <li class={item.depth === 3 ? 'lv3' : ''}>
+              <a href={`#${item.slug}`}>{item.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+  </div>
+
+  <div class="dock">
+    <a href="#toc" title="目录" aria-label="目录">☰</a>
+    <a href="#" title="回到顶部" aria-label="回到顶部" data-action="top">↑</a>
+  </div>
+</article>
+
+<script is:inline>
+  document.querySelectorAll('[data-action="top"]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+
+<style>
+  .post-hero {
+    position: relative;
+    min-height: 35vh;
+    height: 320px;
+    display: flex;
+    align-items: flex-end;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+  }
+  .post-hero.no-cover {
+    background-image: var(--grad);
+  }
+  .mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .head-inner {
+    position: relative;
+    width: 90%;
+    max-width: var(--prose);
+    margin: 0 auto 26px;
+    color: #fff;
+  }
+  .head-inner h1 {
+    font-size: 28px;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    margin-bottom: 8px;
+  }
+  .desc {
+    margin: 0 0 8px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    opacity: 0.92;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    opacity: 0.95;
+  }
+  .no {
+    font-family: var(--font-mono);
+  }
+  .pills {
+    position: absolute;
+    right: 0;
+    top: -6px;
+    display: flex;
+    gap: 6px;
+  }
+  .pills a {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 5px;
+    background: var(--brand);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    transition: background 120ms linear;
+  }
+  .pills a:hover {
+    background: var(--brand-text);
+  }
+  .post-layout {
+    display: flex;
+    gap: 30px;
+    padding-block: 32px 48px;
+    align-items: flex-start;
+  }
+  .post-main {
+    flex: 1;
+    min-width: 0;
+    max-width: var(--prose);
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    padding-block: 24px;
+  }
+  /* 右侧目录 */
+  .toc {
+    flex: 0 0 220px;
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    max-height: 66vh;
+    overflow: auto;
+  }
+  .toc-title {
+    margin: 0 0 8px;
+    padding-left: 8px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--ink-2);
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc li a {
+    display: block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .toc li a:hover {
+    background: var(--surface-2);
+    color: var(--brand-text);
+  }
+  .toc li.lv3 a {
+    padding-left: 22px;
+    font-size: 12px;
+  }
+  @media (max-width: 900px) {
+    .toc {
+      display: none;
+    }
+  }
+  .dock {
+    position: fixed;
+    right: 18px;
+    bottom: 9vh;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock a {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .dock a:hover {
+    color: var(--brand-text);
+    box-shadow: var(--shadow-2);
+  }
+</style>

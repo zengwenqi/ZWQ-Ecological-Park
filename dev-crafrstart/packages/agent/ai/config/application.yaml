@@ -1,0 +1,378 @@
+# AgentHub 智能面本地开发配置。
+# 优先级：显式初始化参数 > 环境变量 > .env > 本文件 > 代码默认值。
+# 环境变量覆盖嵌套项使用双下划线，例如 HEALTH__PROBE_TIMEOUT_MS=800。
+
+app_name: agenthub-ai
+env: local
+host: 127.0.0.1
+port: 8000
+# 必须与 Java 侧 agenthub.agent.internal-token 保持一致
+internal_token: local-dev-internal-token
+trace_header: X-Trace-Id
+event_version: v1
+heartbeat_interval_s: 15
+# 0 表示不限制单轮时长：任务只受 token 配额约束，不能被固定时长截断
+stream_timeout_s: 0
+default_model: deepseek-chat
+log_level: INFO
+log_format: json
+
+health:
+  # 单组件探测超时，健康检查整体预算 2s（docs/05 §13.10）
+  probe_timeout_ms: 2000
+  components:
+    mysql:
+      enabled: true
+      host: 127.0.0.1
+      port: 13306
+      critical: true
+    redis:
+      enabled: true
+      host: 127.0.0.1
+      port: 6379
+      critical: false
+    qdrant:
+      enabled: true
+      host: 127.0.0.1
+      port: 6333
+      critical: true
+    embedding:
+      enabled: true
+      host: api.siliconflow.cn
+      port: 443
+      critical: false
+    rerank:
+      enabled: true
+      host: api.siliconflow.cn
+      port: 443
+      critical: false
+    llm:
+      # DeepSeek OpenAI 兼容接口可达性
+      enabled: true
+      host: api.deepseek.com
+      port: 443
+      critical: true
+    mcp:
+      # MCP 工具配置集中存放在 MySQL，探测其配置源可达性
+      enabled: true
+      host: 127.0.0.1
+      port: 13306
+      critical: false
+
+mock:
+  chunk_chars: 6
+  chunk_interval_ms: 30
+  answer_prefix: "【P0 占位】"
+
+llm:
+  # DeepSeek 提供 OpenAI 兼容接口；api_key 建议通过 DEEPSEEK_API_KEY 环境变量注入
+  base_url: https://api.deepseek.com
+  api_key: "sk-d2e7f7dfd2074ba5badb99749443e5f0"
+  timeout_s: 60
+  connect_timeout_s: 10
+  max_retries: 1
+  temperature: 0.3
+  max_tokens: 1024
+
+model_routing:
+  # 模型选择由 Java 控制面完成；此处仅在开启时校验白名单并套用各档位生成参数（docs/04 §3.10）
+  enabled: false
+  # 为空表示不限制；非空时不在清单内的模型回退 default_model
+  allowed_models: []
+  profiles:
+    deepseek-chat:
+      max_tokens: 1024
+      temperature: 0.3
+      supports_temperature: true
+    deepseek-reasoner:
+      max_tokens: 2048
+      temperature: 0.3
+      # 推理模型不接受 temperature 参数，不下发该字段
+      supports_temperature: false
+
+routing:
+  # 意图分类硬超时 2s，超时由 Java 按快路径处理（docs/05 §13.1）
+  classifier_timeout_s: 2
+  classifier_max_tokens: 80
+  confidence_threshold: 0.7
+  # 进程内 LRU：60s、1000 条（docs/04 §4.6）
+  cache_ttl_s: 60
+  cache_max_entries: 1000
+  # Redis 二级缓存 TTL 10 分钟（docs/05 §13.1）
+  cache_redis_ttl_s: 600
+
+redis:
+  # 仅用于路由结果二级缓存；不可用时自动降级为进程内 LRU
+  enabled: true
+  host: 127.0.0.1
+  port: 6379
+  db: 0
+  password: ""
+  timeout_s: 0.2
+  retry_interval_s: 30
+
+database:
+  # 与 Java 控制面共用库；Python 只写 memory_item 与 ingest_task（docs/05 §13.0）
+  enabled: true
+  host: 127.0.0.1
+  port: 13306
+  user: root
+  password: "123456"
+  name: agenthub
+  charset: utf8mb4
+  connect_timeout_s: 3
+  read_timeout_s: 10
+  write_timeout_s: 10
+
+prompt:
+  # Python 只读 prompt_version，本地缓存 5 分钟；发布后由 Java 调用 I-23 主动失效
+  enabled: true
+  cache_ttl_s: 300
+
+memory:
+  # 置信度下限 0.70（docs/04 §8.3），请求中的 minConfidence 只可抬高
+  extract_min_confidence: 0.7
+  max_items: 200
+  key_max_chars: 20
+  value_max_chars: 120
+  # 注入 Top5、总预算 400 token、单条 120 字符（docs/04 §8.5）
+  inject_limit: 5
+  inject_token_budget: 400
+  inject_item_max_chars: 120
+  summary_max_tokens: 500
+  extract_max_tokens: 600
+  extract_timeout_s: 30
+  summary_timeout_s: 30
+
+eval:
+  # 单例超时 120s、并发上限 10（docs/04 §10.3）
+  case_timeout_s: 120
+  max_concurrency: 10
+  top_k: 5
+  answer_max_tokens: 1024
+  judge_max_tokens: 600
+  judge_timeout_s: 60
+  judge_cache_ttl_s: 604800
+  default_seed: 42
+
+mcp:
+  # MCP Host：会话、工具发现与调用（docs/04 §9.6）
+  enabled: true
+  call_timeout_ms: 10000
+  sync_timeout_s: 15
+  max_calls_per_turn: 200
+  max_steps: 100
+  result_max_bytes: 4096
+  api_result_max_bytes: 32768
+  args_max_bytes: 8192
+  tools_cache_ttl_s: 60
+  protocol_version: "2024-11-05"
+  tool_description_max_chars: 512
+  tool_schema_max_depth: 5
+  tool_schema_max_props: 30
+  tool_schema_max_enum: 20
+  session_idle_s: 300
+  allow_loopback: true
+
+embedding:
+  # SiliconFlow 嵌入与重排（docs/04 §6.6、§7.6）；密钥用 EMBEDDING_API_KEY 注入
+  enabled: true
+  base_url: https://api.siliconflow.cn/v1
+  api_key: ""
+  model: BAAI/bge-m3
+  dimensions: 1024
+  batch_size: 32
+  concurrency: 4
+  timeout_s: 30
+  max_retries: 3
+  rerank_enabled: true
+  rerank_model: BAAI/bge-reranker-v2-m3
+  rerank_timeout_s: 5
+
+qdrant:
+  # 本地 Qdrant 默认 6333（docs/05 §8.1）
+  enabled: true
+  url: http://127.0.0.1:6333
+  api_key: ""
+  timeout_s: 5
+  distance: Cosine
+  upsert_batch: 128
+
+ocr:
+  # 扫描件 PDF：文本层过稀时逐页渲染，交给 RapidOCR 识别（docs/04 §7.20）
+  enabled: true
+  # 200 dpi 在识别率与耗时之间较均衡
+  dpi: 200
+  max_pages: 200
+  # 文本层有效字符低于该值的页面视为扫描页
+  min_text_chars: 20
+  max_bytes: 104857600
+
+retrieval:
+  # 双路召回与融合参数（docs/04 §7）
+  dense_top_k: 20
+  sparse_top_k: 20
+  # 送入重排的候选数，控制重排耗时（docs/03 §12.4）
+  rerank_candidates: 12
+  rerank_top_k: 5
+  rrf_k: 60
+  dense_weight: 1.0
+  sparse_weight: 1.0
+  rerank_min_score: 0.2
+  # 多路融合后的候选池上限，先裁剪再送重排（docs/04 §7.13）
+  candidate_pool: 20
+  # 查询分解：复杂问题按规则拆成多个子查询并发召回；LLM 默认关闭，失败回退规则
+  decompose_enabled: true
+  decompose_max_queries: 3
+  decompose_min_chars: 12
+  decompose_min_sub_chars: 4
+  decompose_llm_enabled: false
+  decompose_timeout_s: 3.0
+  # 实体图谱：入库构建「切片-实体」边，检索按问题实体直达并做一跳扩展（docs/04 §7.14）
+  graph_enabled: true
+  graph_top_k: 20
+  graph_weight: 0.8
+  graph_expand_enabled: true
+  graph_expand_seeds: 3
+  graph_expand_limit: 10
+  graph_expand_decay: 0.5
+  graph_max_entities: 12
+  # 图谱增强深化：默认值与 M24 行为一致；别名格式为「别名: 规范名」（docs/04 §7.16）
+  graph_expand_hops: 1
+  graph_entity_aliases: {}
+  graph_min_weight: 0.0
+  graph_bonus: 0.0
+  # 融合质量增强：关闭两个开关即整体回退到 M24 融合行为（docs/04 §7.15）
+  fusion_adaptive_enabled: true
+  fusion_dedupe_enabled: true
+  fusion_doc_quota: 3
+  fusion_simhash_distance: 3
+  # 分层检索：父块层聚合 + 兄弟切片补齐；默认关闭即等价 M26（docs/04 §7.17）
+  layer_enabled: false
+  layer_parent_top_k: 5
+  layer_sibling_limit: 1
+  layer_sibling_weight: 0.4
+  # 查询改写与同义词扩展：默认关闭即等价 M27；同义扩展仅作用于稀疏路（docs/04 §7.2、§7.18）
+  rewrite_enabled: false
+  rewrite_llm_enabled: false
+  rewrite_timeout_s: 3.0
+  rewrite_min_chars: 12
+  rewrite_max_multiplier: 2.0
+  rewrite_history_turns: 2
+  rewrite_cache_ttl_s: 600
+  synonym_enabled: true
+  synonym_max_expansions: 5
+  synonym_weight: 0.6
+  synonym_map:
+    报销: ["费用报销", "报账"]
+    请假: ["休假", "假期申请"]
+    薪资: ["工资", "薪酬"]
+    差旅: ["出差"]
+    住宿: ["酒店", "住宿费"]
+    发票: ["票据"]
+  # 多向量晚期交互近似：默认关闭即等价 M28（docs/04 §7.19）
+  multivec_enabled: false
+  multivec_max_queries: 4
+  multivec_doc_top_k: 20
+  multivec_weight: 0.8
+  multivec_min_score: 0.0
+  bm25_root: data/bm25
+  query_max_chars: 500
+
+workflow:
+  # 工作流执行约束（docs/04 §11.4、§11.6）
+  max_nodes: 20
+  max_fanout: 3
+  node_timeout_s: 60
+  tool_timeout_s: 10
+  retriever_timeout_s: 10
+  total_timeout_s: 300
+  snapshot_ttl_s: 86400
+  max_rerun_attempts: 4
+  retriever_top_k: 5
+  default_temperature: 0.3
+  default_max_tokens: 1024
+
+multi_agent:
+  # 多智能体协作：规划者 → 并行执行者 → 聚合者（docs/04 §3.11）
+  # 默认关闭，仅深路径生效；关闭时不编译团队图，行为与单 agent 完全一致
+  enabled: false
+  max_subtasks: 3
+  planner_timeout_s: 8
+  planner_max_tokens: 512
+  executor_timeout_s: 30
+  executor_max_tokens: 512
+  # 仅聚合节点流式输出，SSE token 事件契约不变
+  aggregate_max_tokens: 2048
+
+clarify:
+  # 对话式检索：歧义澄清 + 下一轮查询合并（docs/04 §3.12）
+  # 默认关闭；仅深路径且已选知识库时生效，关闭时链路与 M30 完全一致
+  enabled: false
+  min_chars: 6
+  max_rounds: 1
+  # 可选 LLM 判定与追问句生成；关闭或失败时回退规则
+  llm_enabled: false
+  timeout_s: 3
+  max_tokens: 200
+  max_options: 3
+  history_turns: 2
+
+multimodal:
+  # 多模态能力：图片理解与语音输入输出（docs/04 §3.15）
+  # 默认关闭；关闭时 /multimodal/vision 与 /audio/* 统一返回 61001
+  enabled: false
+  vision_enabled: true
+  # 为空时沿用 llm 的默认模型；非空时用于视觉理解
+  vision_model: ""
+  vision_timeout_s: 30
+  vision_max_tokens: 512
+  vision_max_images: 3
+  vision_prompt: "请用中文描述图片中的关键信息，并回答用户的问题。"
+  asr_enabled: true
+  asr_model: "whisper-1"
+  asr_timeout_s: 60
+  asr_max_bytes: 10485760
+  tts_enabled: true
+  tts_model: "tts-1"
+  tts_voice: "alloy"
+  tts_format: "mp3"
+  tts_timeout_s: 60
+  tts_max_chars: 1000
+  # 表格理解：入库增强 BM25 文本 + 检索时补充表格视图（docs/04 §7.20）
+  # 默认关闭；关闭时入库与上下文装箱与 M33 完全一致
+  table_enabled: false
+  table_min_rows: 2
+  table_max_rows: 20
+  table_cell_max_chars: 60
+  table_max_chars: 1200
+
+react:
+  # ReAct 深度化：观察驱动再规划 + 循环检测 + 连续失败熔断（docs/04 §3.14）
+  # 默认关闭；关闭时不注入观察摘要、不做循环判定，链路与 M32 完全一致
+  enabled: false
+  max_steps: 100
+  max_duplicate_calls: 1
+  max_consecutive_failures: 2
+  retry_failed_tools: 1
+  observation_max_chars: 800
+  replan_hint: true
+
+regression:
+  # 检索质量自动回归：定时执行检索口径评测并对比基线（docs/04 §10.10）
+  # 默认关闭；开启且配置 dataset_id 后才会启动后台调度
+  enabled: false
+  interval_s: 86400
+  initial_delay_s: 60
+  dataset_id: ""
+  kb_ids: []
+  top_k: 5
+  max_cases: 200
+  concurrency: 4
+  baseline_run_id: ""
+  regression_delta: 0.03
+  target_recall: 0.85
+  target_mrr: 0.75
+  max_p95_ms: 800
+  keep_runs: 30
+

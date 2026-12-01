@@ -1,0 +1,156 @@
+:root:root {
+  color-scheme: light;
+
+  /* ---------- 应用语义色 ---------- */
+  --ah-color-bg: #f4f6f9;
+  --ah-color-bg-glow: radial-gradient(
+    1200px 520px at 12% -12%,
+    rgba(34, 211, 238, 0.1),
+    transparent 62%
+  );
+  --ah-color-bg-elevated: #ffffff;
+  --ah-color-card: #ffffff;
+  --ah-color-card-muted: #f7f9fc;
+  --ah-color-card-hover: #fbfdff;
+  --ah-color-text: #0f172a;
+  --ah-color-text-secondary: #5b6678;
+  --ah-color-text-muted: #94a1b2;
+  --ah-color-border: #e7ebf1;
+  --ah-color-border-strong: #d5dce6;
+  --ah-color-overlay: rgba(9, 14, 24, 0.42);
+  --ah-color-hover: rgba(14, 116, 144, 0.06);
+  --ah-color-active: rgba(14, 116, 144, 0.1);
+  --ah-color-topbar: rgba(255, 255, 255, 0.82);
+
+  /* ---------- Element Plus 变量 ---------- */
+  --el-color-primary: #0e7490;
+  --el-color-primary-rgb: 14, 116, 144;
+  --el-color-primary-light-3: #3f95ab;
+  --el-color-primary-light-5: #7ab8c7;
+  --el-color-primary-light-7: #b4d8e1;
+  --el-color-primary-light-8: #cde6ec;
+  --el-color-primary-light-9: #e6f3f6;
+  --el-color-primary-dark-2: #0b5d73;
+
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f4f6f9;
+  --el-bg-color-overlay: #ffffff;
+  --el-text-color-primary: #0f172a;
+  --el-text-color-regular: #3d4759;
+  --el-text-color-secondary: #5b6678;
+  --el-text-color-placeholder: #a3aebe;
+  --el-text-color-disabled: #b8c1cd;
+  --el-border-color: #e0e6ee;
+  --el-border-color-light: #e7ebf1;
+  --el-border-color-lighter: #eef1f6;
+  --el-border-color-extra-light: #f3f5f9;
+  --el-border-color-dark: #d5dce6;
+  --el-border-color-darker: #c4cddb;
+  --el-fill-color: #f2f5f9;
+  --el-fill-color-light: #f7f9fc;
+  --el-fill-color-lighter: #fafbfd;
+  --el-fill-color-blank: #ffffff;
+  --el-mask-color: rgba(255, 255, 255, 0.72);
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 999px;
+  --el-box-shadow-light: 0 6px 20px -6px rgba(15, 23, 42, 0.14);
+  --el-box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.18);
+  --el-box-shadow-lighter: 0 2px 8px -2px rgba(15, 23, 42, 0.1);
+
+  --el-transition-duration: 0.22s;
+  --el-transition-duration-fast: 0.14s;
+}
+
+html.theme-dark.dark:root,
+html.theme-dark:root,
+html.dark:root {
+  color-scheme: dark;
+
+  --ah-color-bg: #0b0e14;
+  --ah-color-bg-glow: radial-gradient(
+    1200px 560px at 8% -18%,
+    rgba(34, 211, 238, 0.12),
+    transparent 60%
+  );
+  --ah-color-bg-elevated: #12161f;
+  --ah-color-card: #12161f;
+  --ah-color-card-muted: #171c27;
+  --ah-color-card-hover: #1a202c;
+  --ah-color-text: #e7ecf4;
+  --ah-color-text-secondary: #9aa7ba;
+  --ah-color-text-muted: #6b7889;
+  --ah-color-border: #232a37;
+  --ah-color-border-strong: #333d4f;
+  --ah-color-overlay: rgba(2, 5, 12, 0.68);
+  --ah-color-hover: rgba(34, 211, 238, 0.08);
+  --ah-color-active: rgba(34, 211, 238, 0.14);
+  --ah-color-brand-soft: rgba(34, 211, 238, 0.12);
+  /* 暗色下原品牌深青（#0e7490）与深底对比不足，链接与 plain 按钮文字会糊成一片，
+     改用同色系亮青保证可读性 */
+  --ah-color-brand: #2fb3cc;
+  --ah-color-brand-hover: #4cc9e0;
+  --ah-color-brand-active: #7bdfef;
+  --ah-color-topbar: rgba(18, 22, 31, 0.82);
+
+  /* ---------- 代码高亮配色（暗色） ---------- */
+  --ah-code-bg: #0d1117;
+  --ah-code-head-bg: #161b24;
+  --ah-code-head-fg: #8b98a9;
+  --ah-code-border: #232a37;
+  --ah-code-fg: #d7e0ea;
+  --ah-code-inline-bg: #1d2530;
+  --ah-code-inline-fg: #5eead4;
+  --ah-code-comment: #7d8b9c;
+  --ah-code-keyword: #c792ea;
+  --ah-code-string: #7ddba0;
+  --ah-code-number: #f0a35e;
+  --ah-code-title: #82aaff;
+  --ah-code-builtin: #4dd0e1;
+  --ah-code-attr: #ffcb6b;
+  --ah-code-variable: #b0a4f5;
+  --ah-code-meta: #8b98a9;
+  --ah-code-tag: #ff8b84;
+
+  --ah-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ah-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ah-shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --ah-shadow-lg: 0 22px 48px -16px rgba(0, 0, 0, 0.7), 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+
+  /* Element Plus 暗色变量对齐 */
+  --el-color-primary: #2fb3cc;
+  --el-color-primary-rgb: 47, 179, 204;
+  --el-color-primary-light-3: #1a4a56;
+  --el-color-primary-light-5: #1d6070;
+  --el-color-primary-light-7: #20808f;
+  --el-color-primary-light-8: #228fa0;
+  --el-color-primary-light-9: #143039;
+  --el-color-primary-dark-2: #55c8dd;
+
+  --el-bg-color: #12161f;
+  --el-bg-color-page: #0b0e14;
+  --el-bg-color-overlay: #161b26;
+  --el-text-color-primary: #e7ecf4;
+  --el-text-color-regular: #c3cddd;
+  --el-text-color-secondary: #9aa7ba;
+  --el-text-color-placeholder: #6b7889;
+  --el-text-color-disabled: #55606f;
+  --el-border-color: #2a3343;
+  --el-border-color-light: #232a37;
+  --el-border-color-lighter: #1e2531;
+  --el-border-color-extra-light: #1a202a;
+  --el-border-color-dark: #333d4f;
+  --el-border-color-darker: #3e4a5e;
+  --el-fill-color: #1a202c;
+  --el-fill-color-light: #171c27;
+  --el-fill-color-lighter: #141924;
+  --el-fill-color-blank: #12161f;
+  --el-fill-color-dark: #1e2531;
+  --el-fill-color-darker: #232a37;
+  --el-mask-color: rgba(6, 9, 15, 0.8);
+
+  --el-box-shadow-light: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --el-box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.7);
+  --el-box-shadow-lighter: 0 2px 10px -2px rgba(0, 0, 0, 0.5);
+}

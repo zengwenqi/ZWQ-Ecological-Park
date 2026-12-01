@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProfileCenter from '@/components/islands/ProfileCenter.vue';
+---
+
+<BaseLayout title="个人中心 · 小站" description="管理我的歌单、音乐上传与文章投稿。" solidHeader noindex>
+  <div class="sheet me-sheet" data-pagefind-ignore>
+    <ProfileCenter client:load />
+  </div>
+</BaseLayout>
+
+<style>
+  .me-sheet {
+    padding-top: calc(var(--header-h) + 20px);
+  }
+</style>

@@ -1,0 +1,34 @@
+{
+  "total": 3,
+  "page": 1,
+  "size": 10,
+  "items": [
+    {
+      "id": "fallback-portal-design",
+      "slug": "portal-design",
+      "title": "门户为什么不是又一个网站",
+      "description": "把展厅、工作室与项目拆开之后，生态才真正成立。",
+      "tags": ["设计", "架构"],
+      "publishedAt": "2026-11-20T10:00:00",
+      "viewCount": 0
+    },
+    {
+      "id": "fallback-blog-oidc",
+      "slug": "blog-oidc",
+      "title": "博客接入统一身份的一次改造",
+      "description": "授权码 + PKCE、ticket 换票与单点登出。",
+      "tags": ["OIDC", "工程"],
+      "publishedAt": "2026-10-28T20:00:00",
+      "viewCount": 0
+    },
+    {
+      "id": "fallback-food-map",
+      "slug": "food-map",
+      "title": "给食记加上自动打点",
+      "description": "从一句地址到地图上的一个点。",
+      "tags": ["地图", "实践"],
+      "publishedAt": "2026-10-12T18:30:00",
+      "viewCount": 0
+    }
+  ]
+}

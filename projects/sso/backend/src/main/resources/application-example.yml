@@ -1,0 +1,139 @@
+server:
+  port: ${SSO_PORT:8070}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+    multipart:
+      # 头像单文件 2MB，留出表单开销
+      max-file-size: 4MB
+      max-request-size: 6MB
+
+spring:
+  application:
+    name: agenthub-sso
+  datasource:
+    # sso 独立库：身份数据不落进任何业务库，业务方只通过 OIDC 取身份
+    url: ${SSO_DB_URL:jdbc:mysql://127.0.0.1:13306/agenthub_sso?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 2
+      connection-timeout: 3000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: UTC
+  # 邮件通道：复用 Agent 后端的同一组 MAIL_* 环境变量与同一个发信账号。
+  # 配了 host 后 Spring 才会创建 JavaMailSender，MailService 才会真正投递而非只写日志。
+  mail:
+    host: ${MAIL_HOST:smtp.163.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: ${MAIL_SSL:true}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+sso:
+  security:
+    # 开发模式：放开 /api 写请求的来源（Origin）校验，便于手机通过局域网 IP 访问 dev 前端。
+    # 生产环境必须保持 false。
+    dev-mode: ${SSO_DEV_MODE:false}
+    # 前端敏感字段（密码）传输加密的 RSA 私钥（PKCS#8 Base64），公钥经 /api/auth/public-key 下发。
+    # 生产务必用环境变量覆盖；留空则启动生成临时密钥对，重启后公钥会变。
+    rsa-private-key:
+  admin:
+    # 仅用于首次启动初始化管理员；库里已有同名账号时不会覆盖密码
+    username: ${SSO_ADMIN_USERNAME:}
+    password: ${SSO_ADMIN_PASSWORD:}
+    email: ${SSO_ADMIN_EMAIL:}
+    nickname: ${SSO_ADMIN_NICKNAME:管理员}
+    avatar-url: ${SSO_ADMIN_AVATAR:}
+  register:
+    # 自助注册：关掉后 /register 只展示「未开放」
+    enabled: ${SSO_REGISTER_ENABLED:true}
+    # 生产已开通 SMTP，默认 false 不再回显验证码；本地调试可用 SSO_REGISTER_EXPOSE_CODE=true 打开
+    expose-code: ${SSO_REGISTER_EXPOSE_CODE:false}
+    password-min-length: 8
+  mail:
+    # 163 要求发件人与认证账号一致，缺省复用 SMTP 账号（与 Agent 保持一致）
+    from: ${SSO_MAIL_FROM:${MAIL_USERNAME:}}
+  storage:
+    # 与 Agent、博客共用同一个 MinIO 实例，桶独立
+    endpoint: ${SSO_MINIO_ENDPOINT:http://localhost:9005}
+    access-key: ${SSO_MINIO_ACCESS_KEY:}
+    secret-key: ${SSO_MINIO_SECRET_KEY:}
+    bucket: ${SSO_MINIO_BUCKET:sso-media}
+    # 头像对外地址前缀；留空则用 issuer
+    public-base: ${SSO_PUBLIC_BASE:}
+    max-bytes: ${SSO_AVATAR_MAX_BYTES:2097152}
+  oidc:
+    enabled: true
+    issuer: ${SSO_ISSUER:http://localhost:8070}
+    code-ttl: 60s
+    sso-ttl: 8h
+    id-token-ttl: 5m
+    pending-ttl: 10m
+    access-token-ttl: 15m
+    # PKCS#8 Base64；留空则启动生成并写入 Redis 复用
+    signing-key: ${SSO_SIGNING_KEY:}
+    clients:
+      - client-id: agenthub-blog
+        client-secret: ${SSO_BLOG_SECRET:}
+        name: 小站博客
+        homepage: http://localhost:4324/
+        description: 文章、留言墙与食记，记录日常的地方
+        redirect-uris:
+          - http://localhost:8090/blog/v1/auth/oidc/callback
+        post-logout-redirect-uris:
+          - http://localhost:4324/
+      - client-id: agenthub-agent
+        client-secret: ${SSO_AGENT_SECRET:}
+        name: AgentHub 控制台
+        homepage: http://localhost:5173/
+        description: 智能体编排、任务与知识库管理
+        redirect-uris:
+          - http://localhost:8080/api/v1/auth/oidc/callback
+        post-logout-redirect-uris:
+          - http://localhost:5173/
+      - client-id: agenthub-portal
+        client-secret: ${SSO_PORTAL_SECRET:}
+        name: AgentHub 门户
+        homepage: http://localhost:4334/
+        description: 门户首页、项目案例与叙事内容的统一入口
+        # 门户是公开门面：用户自述授权即可登录；后台能力仍由 role=admin 控制
+        require-grant: false
+        redirect-uris:
+          - http://localhost:8100/portal/v1/auth/oidc/callback
+        post-logout-redirect-uris:
+          - http://localhost:4334/
+          - http://localhost:8100/
+
+logging:
+  level:
+    com.agenthub.sso: INFO

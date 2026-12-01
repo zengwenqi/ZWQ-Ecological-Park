@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "kbId": "01M6QFTXNRNTW4HHG2T7S1MR8J",
+  "indexVersion": 0,
+  "builtAt": 1793937218659,
+  "shards": [
+    {
+      "docId": "01M6QFTXRTK1BGMVRGPJZT57T7",
+      "chunkCount": 1,
+      "checksum": "sha256:0481589e759196a6af89df46cbb4a04eacbae8be649ed6111c64a0766fd9cd63"
+    }
+  ]
+}

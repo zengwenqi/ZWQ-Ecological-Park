@@ -1,0 +1,50 @@
+-- AgentHub V3：知识库与文档（对话附件临时库），对应 05 §4.3
+
+CREATE TABLE `knowledge_base` (
+  `id`              CHAR(26)     NOT NULL COMMENT '知识库标识',
+  `owner_id`        CHAR(26)     NOT NULL COMMENT '创建者',
+  `name`            VARCHAR(100) NOT NULL COMMENT '名称',
+  `description`     VARCHAR(500) NOT NULL DEFAULT '' COMMENT '描述',
+  `visibility`      VARCHAR(8)   NOT NULL DEFAULT 'private' COMMENT 'private/public',
+  `kind`            VARCHAR(8)   NOT NULL DEFAULT 'normal' COMMENT 'normal/temp',
+  `embedding_model` VARCHAR(64)  NOT NULL COMMENT '嵌入模型',
+  `index_version`   INT          NOT NULL DEFAULT 0 COMMENT '当前索引版本',
+  `status`          VARCHAR(16)  NOT NULL DEFAULT 'active' COMMENT 'active/rebuilding/failed/deleted',
+  `doc_count`       INT          NOT NULL DEFAULT 0 COMMENT '就绪文档数',
+  `chunk_count`     INT          NOT NULL DEFAULT 0 COMMENT '切片数',
+  `version`         INT          NOT NULL DEFAULT 0 COMMENT '乐观锁',
+  `created_at`      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at`      DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  `deleted`         TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '软删',
+  `deleted_at`      DATETIME(3)  DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_kb_owner` (`owner_id`, `deleted`),
+  KEY `idx_kb_visibility` (`visibility`, `deleted`),
+  KEY `idx_kb_kind` (`kind`, `deleted`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='知识库';
+
+CREATE TABLE `document` (
+  `id`             CHAR(26)     NOT NULL COMMENT '文档标识',
+  `kb_id`          CHAR(26)     NOT NULL COMMENT '所属知识库',
+  `owner_id`       CHAR(26)     NOT NULL COMMENT '上传者',
+  `name`           VARCHAR(255) NOT NULL COMMENT '原始文件名',
+  `ext`            VARCHAR(16)  NOT NULL COMMENT '扩展名，小写无点',
+  `mime`           VARCHAR(128) NOT NULL COMMENT 'MIME',
+  `size_bytes`     BIGINT       NOT NULL COMMENT '字节数',
+  `sha256`         CHAR(64)     NOT NULL COMMENT '文件摘要，用于去重',
+  `storage_path`   VARCHAR(512) NOT NULL COMMENT '相对存储路径',
+  `page_count`     INT          NOT NULL DEFAULT 0 COMMENT '页数',
+  `status`         VARCHAR(16)  NOT NULL DEFAULT 'pending' COMMENT 'pending/parsing/chunking/embedding/indexing/ready/failed/deleted',
+  `error_code`     VARCHAR(16)  DEFAULT NULL COMMENT '失败错误码',
+  `error_message`  VARCHAR(500) DEFAULT NULL COMMENT '失败原因',
+  `index_version`  INT          NOT NULL DEFAULT 0 COMMENT '所属索引版本',
+  `parsed_at`      DATETIME(3)  DEFAULT NULL COMMENT '入库完成时间',
+  `created_at`     DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at`     DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  `deleted`        TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '软删',
+  `deleted_at`     DATETIME(3)  DEFAULT NULL COMMENT '删除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_doc_kb_status` (`kb_id`, `deleted`, `status`),
+  KEY `idx_doc_kb_sha` (`kb_id`, `sha256`),
+  KEY `idx_doc_owner` (`owner_id`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文档';

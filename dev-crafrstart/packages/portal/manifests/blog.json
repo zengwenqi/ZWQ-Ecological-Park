@@ -1,0 +1,16 @@
+{
+  "id": "blog",
+  "name": "小站博客",
+  "tagline": "记录技术与生活的个人内容站",
+  "description": "文章、动态、食记、音乐与打卡，接入统一身份的内容主站。",
+  "kind": "work",
+  "status": "active",
+  "url": "http://localhost:4324/",
+  "year": 2026,
+  "stack": ["Vue 3", "Spring Boot", "MySQL"],
+  "accent": "#F2C46D",
+  "featured": true,
+  "order": 20,
+  "sso": true,
+  "hidden": false
+}

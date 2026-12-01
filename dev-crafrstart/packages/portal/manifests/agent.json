@@ -1,0 +1,16 @@
+{
+  "id": "agent",
+  "name": "AgentHub",
+  "tagline": "可编排、可评测的 Agent 工作台",
+  "description": "对话、知识库、工作流与评测，一套能自己跑起来的 Agent 基础设施。",
+  "kind": "work",
+  "status": "active",
+  "url": "http://localhost:5173/",
+  "year": 2026,
+  "stack": ["Vue", "Spring Boot", "FastAPI"],
+  "accent": "#8EA2FF",
+  "featured": true,
+  "order": 10,
+  "sso": true,
+  "hidden": false
+}

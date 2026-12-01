@@ -1,0 +1,139 @@
+server:
+  port: ${SSO_PORT:8070}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+    multipart:
+      # 头像单文件 2MB，留出表单开销
+      max-file-size: 4MB
+      max-request-size: 6MB
+
+spring:
+  application:
+    name: agenthub-sso
+  datasource:
+    # sso 独立库：身份数据不落进任何业务库，业务方只通过 OIDC 取身份
+    url: ${SSO_DB_URL:jdbc:mysql://127.0.0.1:13306/agenthub_sso?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 2
+      connection-timeout: 3000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: UTC
+  # 邮件通道：复用 Agent 后端的同一组 MAIL_* 环境变量与同一个发信账号。
+  # 配了 host 后 Spring 才会创建 JavaMailSender，MailService 才会真正投递而非只写日志。
+  mail:
+    host: ${MAIL_HOST:smtp.163.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:17784736184@163.com}
+    password: ${MAIL_PASSWORD:ABTeULatrcieWwcm}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: ${MAIL_SSL:true}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+sso:
+  security:
+    # 开发模式：放开 /api 写请求的来源（Origin）校验，便于手机通过局域网 IP 访问 dev 前端。
+    # 生产环境必须保持 false。
+    dev-mode: ${SSO_DEV_MODE:false}
+    # 前端敏感字段（密码）传输加密的 RSA 私钥（PKCS#8 Base64），公钥经 /api/auth/public-key 下发。
+    # 生产务必用环境变量覆盖；留空则启动生成临时密钥对，重启后公钥会变。
+    rsa-private-key: ${SSO_RSA_PRIVATE_KEY:MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQChv3JmP0QhtZ/CuWn/V+6gLJABZH1GXerI7gxeJ7EtOYz44CnnNsNYxdfsLO3e/SA5L+Ga0X2HKUrvn6BeyB4/zQuG3HxEITgIBba+CuTqMOjS8q4+ggwuufPFng64j1WWygmMGHPdcxxoe5+sl7ujQI6XJlqClm19iIRN5gVSyNo28xFjx0EGTK4EfDuCZ8a66cuEjReSSNwcClMcDT+E/AlDYx0WlUUCYCJSnzZVrXXrhMcRHnZfZ4qknOr35R6rj/eDMSKU3wh91fY+hfu2a2r/DkX5elLoKtjaRCd15jqr5UYGR0IKKlsJnTg7KiurE2OEq4og2B3CLwGL/m7fAgMBAAECggEABcudFuJxF6obyXd+P5q6yedpg3tCbSkuoTi88woGCaJJwEhmh/UeMQnpr3nOo2eQu4EmhWG4gdrDZ2w3QUjMo1Q+nlGRFu8qbvMmyzlgXq8WRdSnKfCGl41XGX9idKTCGCSGDLclk6DXuuX5tc6RTQtM8J0nBLh3aiuK3gWortYaj3oF5AW4Y0Cp0Z7u+Q6G+dFT8HsasKhg9jXnHKYXUWO2kpDdi1iv+eYf9QVOqIMmZk7JqiLRtes4/WY2zGXlI3uGaEWAivLH2QDwbdh+04AYMUuK8nUYkMbl2qILLE7JTJeFG22n635tF97vwA/3QvPpaTf2k/0Qf5nng4+IwQKBgQDTztLo6tWBqKbTcJnqY6X4D/MWgGA4nerWrICEFUH1BceoLRGaxddJd+jXDXt1CBC5mmiCG1v5a8aP6jHa1kmOGHvvK1UhFmDn7vATaaD1g5Mv6b96bP0k7mbV7atH6WQfVWXJS6rTdjVHnGcjYeWFSg/cmdN25iNpDXwaGsXTwQKBgQDDfsr9mp6qPKCFrHWA5ANFX1xXY09I6az51VeySzgZCiq8KYNNMu+WoeBaBs4iwGDD70xHL2ETgJBvsdZ7XA7sYjyw/CC+7IOsVCimlaJbb3y9rzz/jUilo+pavMjKgXu8TYYBvY/yiCUzAqhudtpa8fTu2tmNB4qNbAdUFfJqnwKBgCJpwCrHvNjMJg7EhL1oY1bigIRvZzLLtZQbguXy7jx5K+9PI0UaT9hH+zS1pBFntg/x3nkFKPRlZmWLj34WwuyrXbeGOtadZDFKyQbeaqB5ODjYqZuiiZ6ufVbUvrd4XCQbI+aIvMCOvCleaAN/rGLznZAiDhGLYsV2w2saXnoBAoGBAK2Wm4Z+0h5VgS/RB/FwBZuG5obOLuuOWsLodlthwSkyxumXbviQnv/BM2adHlLrQcEZbkDTSD657QbRAaM+Bh5NyJha+HSvrOfLPuFUgvrvzvLbdK1ydaxnFUSG10BBo257498NxJDV5TobRRX5QUB6EkQ5Xe2FYbjb0NIQPtX/AoGBAJp+HP1bPtCVx/I+rgVw9aIc2NPmV6arFLSWjJlSQZCLXnplC0od4mqR5s2343r/4c0k3ZbJGXisMYKatoHZXxHOGv9/+agoaVCV5BlhrwQMsWiOvvPeBxqn8D13CO5oTb0VWTes0AgYQdGHKVw3atGXYHQfSUvrROxcR6dId2dA}
+  admin:
+    # 仅用于首次启动初始化管理员；库里已有同名账号时不会覆盖密码
+    username: ${SSO_ADMIN_USERNAME:admin}
+    password: ${SSO_ADMIN_PASSWORD:Admin@12345}
+    email: ${SSO_ADMIN_EMAIL:admin@agenthub.local}
+    nickname: ${SSO_ADMIN_NICKNAME:管理员}
+    avatar-url: ${SSO_ADMIN_AVATAR:}
+  register:
+    # 自助注册：关掉后 /register 只展示「未开放」
+    enabled: ${SSO_REGISTER_ENABLED:true}
+    # 生产已开通 SMTP，默认 false 不再回显验证码；本地调试可用 SSO_REGISTER_EXPOSE_CODE=true 打开
+    expose-code: ${SSO_REGISTER_EXPOSE_CODE:false}
+    password-min-length: 8
+  mail:
+    # 163 要求发件人与认证账号一致，缺省复用 SMTP 账号（与 Agent 保持一致）
+    from: ${SSO_MAIL_FROM:${MAIL_USERNAME:17784736184@163.com}}
+  storage:
+    # 与 Agent、博客共用同一个 MinIO 实例，桶独立
+    endpoint: ${SSO_MINIO_ENDPOINT:http://localhost:9005}
+    access-key: ${SSO_MINIO_ACCESS_KEY:zengwenqi}
+    secret-key: ${SSO_MINIO_SECRET_KEY:zengwenqi}
+    bucket: ${SSO_MINIO_BUCKET:sso-media}
+    # 头像对外地址前缀；留空则用 issuer
+    public-base: ${SSO_PUBLIC_BASE:}
+    max-bytes: ${SSO_AVATAR_MAX_BYTES:2097152}
+  oidc:
+    enabled: true
+    issuer: ${SSO_ISSUER:http://localhost:8070}
+    code-ttl: 60s
+    sso-ttl: 8h
+    id-token-ttl: 5m
+    pending-ttl: 10m
+    access-token-ttl: 15m
+    # PKCS#8 Base64；留空则启动生成并写入 Redis 复用
+    signing-key: ${SSO_SIGNING_KEY:}
+    clients:
+      - client-id: agenthub-blog
+        client-secret: ${SSO_BLOG_SECRET:sso-blog-dev-secret}
+        name: 小站博客
+        homepage: http://localhost:4324/
+        description: 文章、留言墙与食记，记录日常的地方
+        redirect-uris:
+          - http://localhost:8090/blog/v1/auth/oidc/callback
+        post-logout-redirect-uris:
+          - http://localhost:4324/
+      - client-id: agenthub-agent
+        client-secret: ${SSO_AGENT_SECRET:sso-agent-dev-secret}
+        name: AgentHub 控制台
+        homepage: http://localhost:5173/
+        description: 智能体编排、任务与知识库管理
+        redirect-uris:
+          - http://localhost:8080/api/v1/auth/oidc/callback
+        post-logout-redirect-uris:
+          - http://localhost:5173/
+      - client-id: agenthub-portal
+        client-secret: ${SSO_PORTAL_SECRET:sso-portal-dev-secret}
+        name: AgentHub 门户
+        homepage: http://localhost:4334/
+        description: 门户首页、项目案例与叙事内容的统一入口
+        # 门户是公开门面：用户自述授权即可登录；后台能力仍由 role=admin 控制
+        require-grant: false
+        redirect-uris:
+          - http://localhost:8100/portal/v1/auth/oidc/callback
+        post-logout-redirect-uris:
+          - http://localhost:4334/
+          - http://localhost:8100/
+
+logging:
+  level:
+    com.agenthub.sso: INFO

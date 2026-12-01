@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Sidebar from '@/components/Sidebar.astro';
+
+const posts = (await getCollection('posts', ({ data }) => data.status === 'published')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const groups = new Map<string, typeof posts>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    groups.set(tag, [...(groups.get(tag) ?? []), post]);
+  }
+}
+const tags = [...groups.entries()].sort(
+  (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'zh-CN')
+);
+
+const day = (value: Date) => value.toISOString().slice(0, 10);
+const since = posts.length ? day(posts[posts.length - 1].data.date) : '';
+const updatedAt = posts.length ? day(posts[0].data.date) : '';
+const href = (tag: string) => `/tags/${encodeURIComponent(tag)}/`;
+---
+
+<BaseLayout title="标签 · 小站" description="按标签浏览全部文章。">
+  <div class="container layout page" data-pagefind-ignore>
+    <main class="main-col">
+      <div class="page-head">
+        <h1>标签</h1>
+        <span class="count">{tags.length} 个</span>
+        <p class="lead">一共 {posts.length} 篇文章，散在这些标签里。</p>
+      </div>
+
+      {tags.length === 0 && <p class="empty">还没有标签。</p>}
+
+      <div class="tag-grid">
+        {tags.map(([tag, items]) => (
+          <section class="tag-card card">
+            <div class="tag-head">
+              <a class="tag-name" href={href(tag)}>#{tag}</a>
+              <span class="tag-count">{items.length} 篇</span>
+            </div>
+            <ul class="tag-posts">
+              {items.slice(0, 3).map((post) => (
+                <li>
+                  <a href={`/posts/${post.id}/`}>
+                    <span class="t">{post.data.title}</span>
+                    <time datetime={day(post.data.date)}>{day(post.data.date).slice(5)}</time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {items.length > 3 && (
+              <a class="more" href={href(tag)}>还有 {items.length - 3} 篇 »</a>
+            )}
+          </section>
+        ))}
+      </div>
+    </main>
+
+    <Sidebar
+      postCount={posts.length}
+      tags={tags.map(([tag]) => tag)}
+      since={since}
+      updatedAt={updatedAt}
+      recent={posts.slice(0, 2).map((post) => ({
+        id: post.id,
+        title: post.data.title,
+        date: post.data.date,
+        cover: post.data.cover
+      }))}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--sp-5) var(--sp-8);
+  }
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-5);
+  }
+  .page-head h1 {
+    font-size: var(--fs-h1);
+    margin: 0;
+  }
+  .count {
+    padding: 1px 9px;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--brand-text);
+    font-family: var(--font-ui);
+    font-size: var(--fs-caption);
+  }
+  .lead {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .tag-card {
+    padding: 14px 16px 12px;
+  }
+  .tag-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .tag-name {
+    font-family: var(--font-title);
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .tag-name:hover {
+    color: var(--brand-text);
+  }
+  .tag-count {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .tag-posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tag-posts a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .tag-posts a:hover .t {
+    color: var(--brand-text);
+  }
+  .t {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .tag-posts time {
+    flex: 0 0 auto;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: 11px;
+  }
+  .more:hover {
+    color: var(--brand-text);
+  }
+  .empty {
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 640px) {
+    .tag-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

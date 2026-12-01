@@ -1,0 +1,98 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: agenthub-blog-service
+  datasource:
+    url: jdbc:mysql://${BLOG_DB_HOST:localhost}:${BLOG_DB_PORT:13306}/blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    username: ${BLOG_DB_USER:}
+    password: ${BLOG_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # 数据库不可达时快速失败（默认 30s 会让首屏一直等），前端拿到 500 后立即回退种子文章
+      connection-timeout: 4000
+      initialization-fail-timeout: -1
+  data:
+    redis:
+      host: ${BLOG_REDIS_HOST:localhost}
+      port: ${BLOG_REDIS_PORT:6379}
+      password: ${BLOG_REDIS_PASSWORD:}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      # 图片 5MB、音频 20MB、背景视频 50MB，预留表单开销
+      max-file-size: 52MB
+      max-request-size: 55MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.agenthub.blog: INFO
+
+blog:
+  cors:
+    # 逗号分隔的 origin 模式；生产走 Nginx 同源代理时可留空
+    allowed-origins: ${BLOG_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  jwt:
+    # 博客自有会话密钥：与身份中心的签名密钥无关，换身份服务也不影响存量会话
+    issuer: agenthub-blog
+    secret: ${BLOG_JWT_SECRET:}
+    access-ttl: 30m
+    refresh-ttl: 7d
+  oidc:
+    # 统一身份（独立进程）的地址；博客只按标准 OIDC 文档接入
+    enabled: ${BLOG_OIDC_ENABLED:true}
+    issuer: ${BLOG_OIDC_ISSUER:http://localhost:8070}
+    client-id: ${BLOG_OIDC_CLIENT_ID:agenthub-blog}
+    client-secret: ${BLOG_OIDC_CLIENT_SECRET:}
+    redirect-uri: ${BLOG_OIDC_REDIRECT_URI:http://localhost:8090/blog/v1/auth/oidc/callback}
+    post-logout-redirect-uri: ${BLOG_OIDC_POST_LOGOUT:http://localhost:4324/}
+    frontend-base: ${BLOG_FRONTEND_BASE:http://localhost:4324}
+    scopes: openid profile email
+    state-ttl: 10m
+    ticket-ttl: 2m
+  agent:
+    # 仅保留给站长侧的旧兼容入口；博客主登录链路已走 OIDC
+    base-url: ${BLOG_AGENT_BASE_URL:http://localhost:8080/api/v1}
+  admin:
+    # 统一登录上线后默认关闭兜底身份；本地确需无身份调试时显式设为 true
+    dev-bypass: ${BLOG_ADMIN_DEV_BYPASS:false}
+  build:
+    # 构建期文章快照令牌；为空时本地构建直接放行，生产请配置
+    token: ${BLOG_BUILD_TOKEN:}
+  weather:
+    # 天气代理：wttr.in 免 key；定位失败时回退到默认城市，结果按坐标缓存
+    endpoint: ${BLOG_WEATHER_ENDPOINT:https://wttr.in}
+    default-city: ${BLOG_WEATHER_CITY:重庆}
+    cache-minutes: ${BLOG_WEATHER_CACHE_MINUTES:10}
+  media:
+    # 与 Agent 共用同一 MinIO 实例，使用独立桶；对外地址走本服务的媒体代理
+    endpoint: ${BLOG_MINIO_ENDPOINT:http://localhost:9005}
+    access-key: ${BLOG_MINIO_ACCESS_KEY:}
+    secret-key: ${BLOG_MINIO_SECRET_KEY:}
+    bucket: ${BLOG_MINIO_BUCKET:blog-media}
+    # 返回给前端的图片前缀，生产改成站点域名
+    public-base: ${BLOG_MEDIA_PUBLIC_BASE:http://localhost:8090}
+    max-bytes: ${BLOG_MEDIA_MAX_BYTES:5242880}
+    # 曲库音频单文件上限，默认 20MB
+    audio-max-bytes: ${BLOG_MEDIA_AUDIO_MAX_BYTES:20971520}
+    # 站内背景视频单文件上限，默认 50MB
+    video-max-bytes: ${BLOG_MEDIA_VIDEO_MAX_BYTES:52428800}
+
+agenthub:
+  jwt:
+    # 必须与 Agent 服务的 JWT_SECRET 完全一致，blog 只验签不签发
+    secret: ${JWT_SECRET:}
+    issuer: ${JWT_ISSUER:agenthub}
